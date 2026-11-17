@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+
+namespace ScrapRecyclingFactoryTycoon.Core
+{
+    /// <summary>
+    /// Serializable key-level record for machines, workers, and city districts.
+    /// </summary>
+    [Serializable]
+    public class LevelEntry
+    {
+        public string id;
+        public int level;
+        public bool unlocked;
+    }
+
+    /// <summary>
+    /// Serializable player settings block persisted across sessions.
+    /// </summary>
+    [Serializable]
+    public class GameSettingsData
+    {
+        public bool musicEnabled = true;
+        public bool sfxEnabled = true;
+        public bool vibrationEnabled = true;
+        public float musicVolume = 0.8f;
+        public float sfxVolume = 1.0f;
+        public string languageCode = "en";
+        public int qualityLevel = 1;
+        public int targetFps = 60;
+        public bool notificationsEnabled = true;
+    }
+
+    /// <summary>
+    /// Complete root save state persisted as JSON with versioning and anti-tamper metadata.
+    /// </summary>
+    [Serializable]
+    public class SaveData
+    {
+        public const int CurrentSchemaVersion = 1;
+
+        public int version = CurrentSchemaVersion;
+
+        // Economy & Progression
+        public double coins = 150.0;
+        public double lifetimeCoinsThisRun = 150.0;
+        public double lifetimeCoinsAllTime = 150.0;
+        public int gems = 15;
+        public int greenPoints = 0;
+        public float greenScore = 5f;
+        public int currentStage = 1;
+        public int rebirthCount = 0;
+        public int playerLevel = 1;
+        public float playerXp = 0f;
+        public int totalOrdersCompleted = 0;
+        public int orderStreak = 0;
+
+        // Machines, Workers, City, Skins
+        public List<LevelEntry> machines = new List<LevelEntry>();
+        public List<LevelEntry> workers = new List<LevelEntry>();
+        public List<LevelEntry> districts = new List<LevelEntry>();
+        public List<string> unlockedSkins = new List<string> { "default" };
+        public string equippedSkin = "default";
+
+        // Timestamps & Anti-Tamper (UTC ticks)
+        public long lastSavedUtcTicks = 0;
+        public long lastKnownUtcTicks = 0;
+        public long lastDailyClaimUtcTicks = 0;
+        public int dailyLoginStreak = 0;
+        public long lastFreeGiftUtcTicks = 0;
+        public float boost2xRemainingSeconds = 0f;
+
+        // Monetization & Onboarding
+        public bool adsRemoved = false;
+        public bool starterPackClaimed = false;
+        public bool tutorialCompleted = false;
+        public int tutorialStep = 0;
+        public bool rateUsPrompted = false;
+
+        // Settings
+        public GameSettingsData settings = new GameSettingsData();
+
+        /// <summary>
+        /// Creates a fresh default save state for a new player.
+        /// </summary>
+        public static SaveData CreateDefault()
+        {
+            long now = DateTime.UtcNow.Ticks;
+            return new SaveData
+            {
+                version = CurrentSchemaVersion,
+                lastSavedUtcTicks = now,
+                lastKnownUtcTicks = now,
+                settings = new GameSettingsData()
+            };
+        }
+    }
+}
