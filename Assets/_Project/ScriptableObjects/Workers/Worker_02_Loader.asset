@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b36f35592d008343a441aecf9a5bd49, type: 3}
+  m_Name: Worker_02_Loader
+  m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.Economy.WorkerDataSO
+  workerId: loader
+  displayName: Loader Bot
+  roleDescription: Speeds up material hand-offs on belts.
+  unlockStage: 2
+  accentColor: {r: 0.95, g: 0.56, b: 0.18, a: 1}
+  hireCost: 1400
+  baseUpgradeCost: 850
+  costGrowth: 1.15
+  maxLevel: 100
+  baseSpeed: 2.5
+  speedPerLevel: 0.2
+  baseCapacity: 3
+  capacityPerFiveLevels: 1
+  incomeBonusPerLevel: 0.08
