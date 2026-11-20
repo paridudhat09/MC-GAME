@@ -20,6 +20,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
     public static class EventBus
     {
         public static event Action<double, double> OnCoinsChanged;
+        public static event Action<double> OnIncomeRateChanged;
+        public static event Action<double, bool> OnOfflineEarningsClaimed;
         public static event Action<int, int> OnGemsChanged;
         public static event Action<int> OnGreenPointsChanged;
         public static event Action<float> OnGreenScoreChanged;
@@ -35,6 +37,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static event Action OnQuitRequested;
 
         public static void RaiseCoinsChanged(double totalCoins, double delta) => OnCoinsChanged?.Invoke(totalCoins, delta);
+        public static void RaiseIncomeRateChanged(double incomePerSec) => OnIncomeRateChanged?.Invoke(incomePerSec);
+        public static void RaiseOfflineEarningsClaimed(double coinsGained, bool doubled) => OnOfflineEarningsClaimed?.Invoke(coinsGained, doubled);
         public static void RaiseGemsChanged(int totalGems, int delta) => OnGemsChanged?.Invoke(totalGems, delta);
         public static void RaiseGreenPointsChanged(int totalGreenPoints) => OnGreenPointsChanged?.Invoke(totalGreenPoints);
         public static void RaiseGreenScoreChanged(float greenScore) => OnGreenScoreChanged?.Invoke(greenScore);
@@ -55,6 +59,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static void ClearAll()
         {
             OnCoinsChanged = null;
+            OnIncomeRateChanged = null;
+            OnOfflineEarningsClaimed = null;
             OnGemsChanged = null;
             OnGreenPointsChanged = null;
             OnGreenScoreChanged = null;
