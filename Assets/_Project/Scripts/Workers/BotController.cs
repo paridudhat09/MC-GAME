@@ -1,0 +1,127 @@
+using UnityEngine;
+using ScrapRecyclingFactoryTycoon.Core;
+using ScrapRecyclingFactoryTycoon.Economy;
+using ScrapRecyclingFactoryTycoon.Factory;
+
+namespace ScrapRecyclingFactoryTycoon.Workers
+{
+    /// <summary>
+    /// Waypoint-patrolling 3D Collector Bot carrying raw scrap from pickup/truck bay
+    /// onto the ConveyorSystem, reading speed/capacity scaling from WorkerDataSO.
+    /// </summary>
+    public class BotController : MonoBehaviour
+    {
+        [Header("Binding & Route")]
+        [SerializeField] private string _workerId = "collector";
+        [SerializeField] private bool _activeByDefault = true;
+        [SerializeField] private ConveyorSystem _conveyor;
+        [SerializeField] private Transform _pickupWaypoint;
+        [SerializeField] private Transform _dropoffWaypoint;
+        [SerializeField] private GameObject _carriedScrapVisual;
+
+        private bool _headingToDropoff = true;
+        private float _pauseTimer;
+        private float _baseY;
+
+        public string WorkerId => _workerId;
+        public int DeliveredBatches { get; private set; }
+
+        private void Awake()
+        {
+            _baseY = transform.position.y;
+            if (_pickupWaypoint != null)
+                transform.position = _pickupWaypoint.position;
+            SetCarrying(true);
+        }
+
+        private void Update()
+        {
+            if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing)
+                return;
+
+            if (!IsBotActive()) return;
+            if (_pickupWaypoint == null || _dropoffWaypoint == null) return;
+
+            if (_pauseTimer > 0f)
+            {
+                _pauseTimer -= Time.deltaTime;
+                return;
+            }
+
+            float speed = GetSpeed();
+            Transform target = _headingToDropoff ? _dropoffWaypoint : _pickupWaypoint;
+            Vector3 targetPos = new Vector3(target.position.x, _baseY, target.position.z);
+
+            Vector3 curr = transform.position;
+            Vector3 flatCurr = new Vector3(curr.x, _baseY, curr.z);
+            Vector3 dir = targetPos - flatCurr;
+
+            if (dir.sqrMagnitude > 0.001f)
+            {
+                Quaternion look = Quaternion.LookRotation(dir.normalized, Vector3.up);
+                transform.rotation = Quaternion.Slerp(transform.rotation, look, Time.deltaTime * 10f);
+            }
+
+            flatCurr = Vector3.MoveTowards(flatCurr, targetPos, speed * Time.deltaTime);
+            float hover = Mathf.Sin(Time.time * 5.2f) * 0.06f;
+            transform.position = new Vector3(flatCurr.x, _baseY + hover, flatCurr.z);
+
+            if ((flatCurr - targetPos).sqrMagnitude < 0.02f)
+            {
+                if (_headingToDropoff)
+                {
+                    int batch = GetBatchSize();
+                    if (_conveyor != null)
+                        _conveyor.SpawnBurst(batch);
+                    DeliveredBatches++;
+                    SetCarrying(false);
+                    _pauseTimer = 0.22f;
+                }
+                else
+                {
+                    SetCarrying(true);
+                    _pauseTimer = 0.25f;
+                }
+
+                _headingToDropoff = !_headingToDropoff;
+            }
+        }
+
+        private bool IsBotActive()
+        {
+            if (_activeByDefault) return true;
+            if (EconomyManager.Instance == null) return false;
+            var entry = EconomyManager.Instance.GetWorkerEntry(_workerId);
+            return entry != null && entry.unlocked;
+        }
+
+        private float GetSpeed()
+        {
+            float baseSpd = 2.2f;
+            if (EconomyManager.Instance != null)
+            {
+                var data = EconomyManager.Instance.GetWorkerData(_workerId);
+                var entry = EconomyManager.Instance.GetWorkerEntry(_workerId);
+                int lvl = entry != null && entry.level > 0 ? entry.level : 1;
+                if (data != null) baseSpd = data.GetSpeed(lvl);
+                if (EconomyManager.Instance.Is2xBoostActive) baseSpd *= 1.4f;
+            }
+            return baseSpd;
+        }
+
+        private int GetBatchSize()
+        {
+            if (EconomyManager.Instance == null) return 1;
+            var data = EconomyManager.Instance.GetWorkerData(_workerId);
+            var entry = EconomyManager.Instance.GetWorkerEntry(_workerId);
+            int lvl = entry != null && entry.level > 0 ? entry.level : 1;
+            return data != null ? Mathf.Clamp(data.GetCapacity(lvl), 1, 5) : 1;
+        }
+
+        private void SetCarrying(bool carrying)
+        {
+            if (_carriedScrapVisual != null)
+                _carriedScrapVisual.SetActive(carrying);
+        }
+    }
+}
