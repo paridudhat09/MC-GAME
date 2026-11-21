@@ -1,0 +1,336 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using ScrapRecyclingFactoryTycoon.Core;
+using ScrapRecyclingFactoryTycoon.Economy;
+using ScrapRecyclingFactoryTycoon.Factory;
+using ScrapRecyclingFactoryTycoon.Utils;
+
+namespace ScrapRecyclingFactoryTycoon.UI
+{
+    /// <summary>
+    /// Event-driven Screen 3 Main HUD controller: Top currency/XP/Stage bar, right-side
+    /// Boost/Daily Gift/Auto-Collect floating actions, bottom 5-tab navigation dock,
+    /// Settings/Offline popup wiring, and non-blocking M5-M11 status toast.
+    /// </summary>
+    public class HUDController : ScreenBase
+    {
+        [Header("Top Currencies & Settings")]
+        [SerializeField] private TMP_Text _coinsText;
+        [SerializeField] private UnityEngine.UI.Button _coinsPlusButton;
+        [SerializeField] private TMP_Text _gemsText;
+        [SerializeField] private UnityEngine.UI.Button _gemsPlusButton;
+        [SerializeField] private TMP_Text _greenPointsText;
+        [SerializeField] private UnityEngine.UI.Button _settingsButton;
+
+        [Header("XP & Stage Progress Bar")]
+        [SerializeField] private TMP_Text _incomeRateText;
+        [SerializeField] private TMP_Text _playerLevelText;
+        [SerializeField] private RectTransform _xpFillRect;
+        [SerializeField] private TMP_Text _stageLabelText;
+        [SerializeField] private RectTransform _stageFillRect;
+        [SerializeField] private UnityEngine.UI.Button _nextStageButton;
+        [SerializeField] private TMP_Text _nextStageLabel;
+
+        [Header("Right Floating Actions")]
+        [SerializeField] private UnityEngine.UI.Button _boost2xButton;
+        [SerializeField] private TMP_Text _boost2xLabel;
+        [SerializeField] private UnityEngine.UI.Button _dailyGiftButton;
+        [SerializeField] private TMP_Text _dailyGiftLabel;
+        [SerializeField] private UnityEngine.UI.Button _autoCollectButton;
+
+        [Header("Bottom Navigation Tabs")]
+        [SerializeField] private UnityEngine.UI.Button _machinesTabButton;
+        [SerializeField] private UnityEngine.UI.Button _workersTabButton;
+        [SerializeField] private UnityEngine.UI.Button _ordersTabButton;
+        [SerializeField] private UnityEngine.UI.Button _shopTabButton;
+        [SerializeField] private UnityEngine.UI.Button _cityTabButton;
+
+        [Header("Feedback Toast & Scene Popups")]
+        [SerializeField] private GameObject _toastContainer;
+        [SerializeField] private TMP_Text _toastText;
+        [SerializeField] private OfflineEarningsPopup _offlinePopup;
+        [SerializeField] private SettingsPopup _settingsPopup;
+        [SerializeField] private FactoryController _factoryController;
+
+        private float _toastTimer;
+        private float _hudRefreshTimer;
+        private int _lastReportedSecond = -1;
+
+        public static event Action<string> OnBottomTabSelected;
+
+        protected override void Awake()
+        {
+            base.Awake();
+
+            if (_coinsPlusButton != null) _coinsPlusButton.onClick.AddListener(() => ShowToast("Coins Shop arrives in M12!"));
+            if (_gemsPlusButton != null) _gemsPlusButton.onClick.AddListener(() => ShowToast("Gem Packs arrive in M12!"));
+            if (_settingsButton != null) _settingsButton.onClick.AddListener(OpenSettingsPopup);
+            if (_nextStageButton != null) _nextStageButton.onClick.AddListener(OnNextStageClicked);
+
+            if (_boost2xButton != null) _boost2xButton.onClick.AddListener(OnBoost2xClicked);
+            if (_dailyGiftButton != null) _dailyGiftButton.onClick.AddListener(OnDailyGiftClicked);
+            if (_autoCollectButton != null) _autoCollectButton.onClick.AddListener(OnAutoCollectClicked);
+
+            if (_machinesTabButton != null) _machinesTabButton.onClick.AddListener(() => HandleTabClick("Machines", "Machines Upgrade panel comes in M5!"));
+            if (_workersTabButton != null) _workersTabButton.onClick.AddListener(() => HandleTabClick("Workers", "Workers & Bots panel comes in M6!"));
+            if (_ordersTabButton != null) _ordersTabButton.onClick.AddListener(() => HandleTabClick("Orders", "Buyer Orders panel comes in M7!"));
+            if (_shopTabButton != null) _shopTabButton.onClick.AddListener(() => HandleTabClick("Shop", "In-Game Shop comes in M12!"));
+            if (_cityTabButton != null) _cityTabButton.onClick.AddListener(() => HandleTabClick("City", "City Map panel comes in M11!"));
+        }
+
+        private void OnEnable()
+        {
+            EventBus.OnCoinsChanged += OnCoinsChanged;
+            EventBus.OnGemsChanged += OnGemsChanged;
+            EventBus.OnGreenPointsChanged += OnGreenPointsChanged;
+            EventBus.OnIncomeRateChanged += OnIncomeChanged;
+            EventBus.OnStageUnlocked += OnStageChanged;
+            OfflineEarningsManager.OnOfflineEarningsReady += HandleOfflineReady;
+        }
+
+        private void OnDisable()
+        {
+            EventBus.OnCoinsChanged -= OnCoinsChanged;
+            EventBus.OnGemsChanged -= OnGemsChanged;
+            EventBus.OnGreenPointsChanged -= OnGreenPointsChanged;
+            EventBus.OnIncomeRateChanged -= OnIncomeChanged;
+            EventBus.OnStageUnlocked -= OnStageChanged;
+            OfflineEarningsManager.OnOfflineEarningsReady -= HandleOfflineReady;
+        }
+
+        private void Start()
+        {
+            if (_offlinePopup != null) _offlinePopup.gameObject.SetActive(false);
+            if (_settingsPopup != null) _settingsPopup.gameObject.SetActive(false);
+            if (_toastContainer != null) _toastContainer.SetActive(false);
+
+            if (GameManager.Instance != null)
+                GameManager.Instance.SetState(GameState.Playing);
+
+            if (UIManager.Instance != null)
+                UIManager.Instance.ShowPrimaryScreen(this);
+            else
+                Show();
+
+            RefreshAll();
+
+            if (OfflineEarningsManager.Instance != null && OfflineEarningsManager.Instance.TryEvaluateColdLaunch())
+                HandleOfflineReady(OfflineEarningsManager.Instance.PendingReward);
+        }
+
+        private void Update()
+        {
+            if (_toastTimer > 0f)
+            {
+                _toastTimer -= Time.unscaledDeltaTime;
+                if (_toastTimer <= 0f && _toastContainer != null)
+                    _toastContainer.SetActive(false);
+            }
+
+            // Update countdown badges once per second only when Boost timer is running
+            if (EconomyManager.Instance != null && EconomyManager.Instance.Is2xBoostActive)
+            {
+                _hudRefreshTimer += Time.unscaledDeltaTime;
+                if (_hudRefreshTimer >= 0.5f)
+                {
+                    _hudRefreshTimer = 0f;
+                    int sec = Mathf.CeilToInt(EconomyManager.Instance.BoostRemainingSeconds);
+                    if (sec != _lastReportedSecond)
+                    {
+                        _lastReportedSecond = sec;
+                        RefreshBoostLabel();
+                    }
+                }
+            }
+        }
+
+        public override bool OnBackPressed()
+        {
+            if (_settingsPopup != null)
+            {
+                OpenSettingsPopup();
+                return true;
+            }
+            return false;
+        }
+
+        public void RefreshAll()
+        {
+            var gm = GameManager.Instance;
+            var eco = EconomyManager.Instance;
+            if (gm == null || gm.Data == null) return;
+
+            SaveData d = gm.Data;
+
+            if (_coinsText != null) _coinsText.text = NumberFormatter.Format(d.coins);
+            if (_gemsText != null) _gemsText.text = d.gems.ToString();
+            if (_greenPointsText != null) _greenPointsText.text = d.greenPoints.ToString();
+
+            double rate = eco != null ? eco.TotalIncomePerSec : 4.0;
+            if (_incomeRateText != null) _incomeRateText.text = $"{NumberFormatter.FormatCurrency(rate)}/s";
+
+            if (_playerLevelText != null) _playerLevelText.text = $"LV.{d.playerLevel}";
+            if (_xpFillRect != null && eco != null)
+            {
+                double req = eco.GetXpRequiredForLevel(d.playerLevel);
+                float xpRatio = req > 0.0 ? Mathf.Clamp01((float)(d.playerXp / req)) : 0f;
+                SetBarFill(_xpFillRect, xpRatio);
+            }
+
+            StageDataSO currStage = eco != null ? eco.GetStageData(d.currentStage) : null;
+            StageDataSO nextStage = eco != null && d.currentStage < 10 ? eco.GetStageData(d.currentStage + 1) : null;
+
+            if (_stageLabelText != null)
+            {
+                string stName = currStage != null ? currStage.stageName.ToUpperInvariant() : "SCRAP YARD";
+                _stageLabelText.text = $"STAGE {d.currentStage}/10 - {stName}";
+            }
+
+            if (_stageFillRect != null)
+            {
+                float progress = nextStage != null && nextStage.unlockCost > 0.0
+                    ? Mathf.Clamp01((float)(d.coins / nextStage.unlockCost))
+                    : 1f;
+                SetBarFill(_stageFillRect, progress);
+            }
+
+            if (_nextStageButton != null && _nextStageLabel != null)
+            {
+                if (nextStage == null)
+                {
+                    _nextStageButton.interactable = false;
+                    _nextStageLabel.text = "MAX STAGE";
+                }
+                else
+                {
+                    _nextStageLabel.text = $"NEXT\n${NumberFormatter.Format(nextStage.unlockCost)}";
+                    _nextStageButton.interactable = d.coins >= nextStage.unlockCost;
+                }
+            }
+
+            RefreshBoostLabel();
+            RefreshGiftLabel();
+        }
+
+        public void ShowToast(string message, float duration = 2.0f)
+        {
+            if (_toastContainer == null || _toastText == null) return;
+            _toastText.text = message;
+            _toastContainer.SetActive(true);
+            _toastTimer = duration;
+        }
+
+        private void RefreshBoostLabel()
+        {
+            if (_boost2xLabel == null || EconomyManager.Instance == null) return;
+            _boost2xLabel.text = EconomyManager.Instance.Is2xBoostActive
+                ? NumberFormatter.FormatDuration(EconomyManager.Instance.BoostRemainingSeconds)
+                : "2x SPEED";
+        }
+
+        private void RefreshGiftLabel()
+        {
+            if (_dailyGiftLabel == null || GameManager.Instance == null || GameManager.Instance.Data == null) return;
+            bool ready = IsFreeGiftReady();
+            _dailyGiftLabel.text = ready ? "GIFT!" : "READY";
+            if (_dailyGiftButton != null) _dailyGiftButton.interactable = true;
+        }
+
+        private bool IsFreeGiftReady()
+        {
+            var d = GameManager.Instance != null ? GameManager.Instance.Data : null;
+            if (d == null || d.lastFreeGiftUtcTicks <= 0) return true;
+            double secs = (DateTime.UtcNow - new DateTime(d.lastFreeGiftUtcTicks, DateTimeKind.Utc)).TotalSeconds;
+            return secs >= 1800.0;
+        }
+
+        private void OnNextStageClicked()
+        {
+            if (EconomyManager.Instance == null) return;
+            if (EconomyManager.Instance.TryUnlockNextStage())
+            {
+                int stage = GameManager.Instance != null && GameManager.Instance.Data != null ? GameManager.Instance.Data.currentStage : 1;
+                ShowToast($"Stage {stage} Unlocked!");
+            }
+            else
+            {
+                ShowToast("Need more Coins to unlock next Stage!");
+            }
+        }
+
+        private void OnBoost2xClicked()
+        {
+            if (EconomyManager.Instance != null)
+                EconomyManager.Instance.Activate2xBoost(300f);
+            RefreshBoostLabel();
+            ShowToast("2x Production Speed Active (5m)!");
+        }
+
+        private void OnDailyGiftClicked()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.Data == null) return;
+
+            if (!IsFreeGiftReady())
+            {
+                double secsLeft = 1800.0 - (DateTime.UtcNow - new DateTime(gm.Data.lastFreeGiftUtcTicks, DateTimeKind.Utc)).TotalSeconds;
+                ShowToast($"Next Free Gift in {NumberFormatter.FormatDuration((float)secsLeft)}");
+                return;
+            }
+
+            double bonusCoins = Math.Max(150.0, (EconomyManager.Instance != null ? EconomyManager.Instance.TotalIncomePerSec : 4.0) * 60.0);
+            gm.Data.lastFreeGiftUtcTicks = DateTime.UtcNow.Ticks;
+            gm.AddCoins(bonusCoins);
+            gm.AddGems(3);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayCue("collect");
+            RefreshGiftLabel();
+            ShowToast($"Free Gift: +{NumberFormatter.FormatCurrency(bonusCoins)} & +3 Gems!");
+        }
+
+        private void OnAutoCollectClicked()
+        {
+            if (_factoryController != null)
+                _factoryController.TriggerAutoCollectBurst();
+            else
+                ShowToast("Scrap collected!");
+        }
+
+        private void OpenSettingsPopup()
+        {
+            if (_settingsPopup == null) return;
+            if (UIManager.Instance != null)
+                UIManager.Instance.PushPopup(_settingsPopup);
+            else
+                _settingsPopup.Show();
+        }
+
+        private void HandleTabClick(string tabName, string infoMsg)
+        {
+            OnBottomTabSelected?.Invoke(tabName);
+            ShowToast(infoMsg);
+        }
+
+        private void HandleOfflineReady(OfflineRewardInfo info)
+        {
+            if (info.isValid && _offlinePopup != null)
+                _offlinePopup.BindAndShow(info);
+        }
+
+        private static void SetBarFill(RectTransform rt, float ratio)
+        {
+            float maxX = Mathf.Lerp(0.04f, 0.985f, Mathf.Clamp01(ratio));
+            rt.anchorMin = new Vector2(0.015f, 0.14f);
+            rt.anchorMax = new Vector2(maxX, 0.86f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+
+        private void OnCoinsChanged(double _, double __) => RefreshAll();
+        private void OnGemsChanged(int _, int __) => RefreshAll();
+        private void OnGreenPointsChanged(int _) => RefreshAll();
+        private void OnIncomeChanged(double _) => RefreshAll();
+        private void OnStageChanged(int _) => RefreshAll();
+    }
+}
