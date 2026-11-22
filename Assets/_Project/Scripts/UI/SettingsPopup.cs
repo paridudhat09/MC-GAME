@@ -181,7 +181,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         private void TriggerRestorePurchases()
         {
             if (_cloudStatusText != null)
-                _cloudStatusText.text = "Purchases checked (IAP ready in M12).";
+                _cloudStatusText.text = "Guide: Tap Truck & Bots -> Machines process -> Export Crate pays Coins!";
         }
 
         private void OpenUrl(string url)

@@ -64,8 +64,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
         {
             base.Awake();
 
-            if (_coinsPlusButton != null) _coinsPlusButton.onClick.AddListener(() => ShowToast("Coins Shop arrives in M12!"));
-            if (_gemsPlusButton != null) _gemsPlusButton.onClick.AddListener(() => ShowToast("Gem Packs arrive in M12!"));
+            if (_coinsPlusButton != null) _coinsPlusButton.onClick.AddListener(() => ShowToast("Tap Truck or COLLECT to process extra scrap for Coins!"));
+            if (_gemsPlusButton != null) _gemsPlusButton.onClick.AddListener(() => ShowToast("Earn Gems from Daily Login, Free Gift & Buyer Orders!"));
             if (_settingsButton != null) _settingsButton.onClick.AddListener(OpenSettingsPopup);
             if (_nextStageButton != null) _nextStageButton.onClick.AddListener(OnNextStageClicked);
 
@@ -76,8 +76,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_machinesTabButton != null) _machinesTabButton.onClick.AddListener(() => HandleTabClick("Machines", "Machines Upgrade panel comes in M5!"));
             if (_workersTabButton != null) _workersTabButton.onClick.AddListener(() => HandleTabClick("Workers", "Workers & Bots panel comes in M6!"));
             if (_ordersTabButton != null) _ordersTabButton.onClick.AddListener(() => HandleTabClick("Orders", "Buyer Orders panel comes in M7!"));
-            if (_shopTabButton != null) _shopTabButton.onClick.AddListener(() => HandleTabClick("Shop", "In-Game Shop comes in M12!"));
-            if (_cityTabButton != null) _cityTabButton.onClick.AddListener(() => HandleTabClick("City", "City Map panel comes in M11!"));
+            if (_shopTabButton != null) _shopTabButton.onClick.AddListener(() => HandleTabClick("Shop", "Gem Boosts & Bot Skins Shop comes in M10!"));
+            if (_cityTabButton != null) _cityTabButton.onClick.AddListener(() => HandleTabClick("City", "City Map panel comes in M9!"));
         }
 
         private void OnEnable()

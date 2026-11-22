@@ -10,7 +10,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
 {
     /// <summary>
     /// Screen 10 "Welcome Back!" offline earnings modal popup with away duration,
-    /// capped idle coin summary, single Claim, and 2x Rewarded Ad Claim.
+    /// capped idle coin summary, single Claim, and optional 2-Gem 2x Claim (no ads).
     /// </summary>
     public class OfflineEarningsPopup : ScreenBase
     {
@@ -83,7 +83,10 @@ namespace ScrapRecyclingFactoryTycoon.UI
                 _claimButtonLabel.text = "CLAIM";
 
             if (_claimX2Label != null)
-                _claimX2Label.text = $"CLAIM x2 (+{NumberFormatter.FormatCurrency(_currentInfo.baseCoins * 2.0)})";
+                _claimX2Label.text = $"CLAIM x2 (+{NumberFormatter.FormatCurrency(_currentInfo.baseCoins * 2.0)})\n2 GEMS";
+
+            if (_claimX2Button != null)
+                _claimX2Button.interactable = GameManager.Instance != null && GameManager.Instance.Data != null && GameManager.Instance.Data.gems >= 2;
         }
 
         private void OnClaimSingle()

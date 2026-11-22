@@ -20,6 +20,10 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         [SerializeField] private Transform _sellDropPoint;
         [SerializeField] private FloatingTextSpawner _floatingSpawner;
         [SerializeField] private Material _scrapBaseMaterial;
+        [SerializeField] private Material _crateMaterial;
+        [SerializeField] private Material _metalMaterial;
+        [SerializeField] private Material _ecoMaterial;
+        [SerializeField] private Material _beltSurfaceMaterial;
 
         [Header("Pooling & Speed")]
         [SerializeField] private float _baseSpeed = 2.6f;
@@ -31,6 +35,11 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         private readonly List<ScrapItemView> _activeItems = new List<ScrapItemView>();
         private float _spawnTimer;
         private int _spawnCounter;
+        private float _beltUvOffset;
+        private float _sellBounceTimer;
+
+        private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
 
         public int ActiveItemCount => _activeItems.Count;
 
@@ -49,6 +58,23 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             float boostMult = EconomyManager.Instance != null && EconomyManager.Instance.Is2xBoostActive ? 1.5f : 1f;
             float speed = _baseSpeed * boostMult;
             float dt = Time.deltaTime;
+
+            if (_beltSurfaceMaterial != null)
+            {
+                _beltUvOffset = (_beltUvOffset + speed * dt * 0.65f) % 10f;
+                Vector2 offset = new Vector2(0f, -_beltUvOffset);
+                _beltSurfaceMaterial.SetTextureOffset(BaseMapId, offset);
+                _beltSurfaceMaterial.SetTextureOffset(MainTexId, offset);
+            }
+
+            if (_sellDropPoint != null && _sellBounceTimer > 0f)
+            {
+                _sellBounceTimer -= dt;
+                float s = 1f + Mathf.Sin(Mathf.Max(0f, _sellBounceTimer) * 20f) * 0.08f;
+                _sellDropPoint.localScale = new Vector3(s, s, s);
+                if (_sellBounceTimer <= 0f)
+                    _sellDropPoint.localScale = Vector3.one;
+            }
 
             _spawnTimer += dt;
             if (_spawnTimer >= _ambientSpawnInterval)
@@ -135,10 +161,11 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
             if (_floatingSpawner != null)
             {
-                Vector3 popupPos = _sellDropPoint != null ? _sellDropPoint.position + Vector3.up * 0.9f : item.transform.position + Vector3.up * 0.9f;
+                Vector3 popupPos = _sellDropPoint != null ? _sellDropPoint.position + Vector3.up * 2.25f : item.transform.position + Vector3.up * 1.8f;
                 _floatingSpawner.SpawnCoinPopup(popupPos, packetCoins);
             }
 
+            _sellBounceTimer = 0.22f;
             _pool.Release(item);
         }
 
@@ -156,14 +183,10 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
         private ScrapItemView CreatePooledScrap()
         {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "PooledScrap";
-            var col = go.GetComponent<Collider>();
-            if (col != null) Destroy(col);
-            var ren = go.GetComponent<Renderer>();
-            if (ren != null && _scrapBaseMaterial != null)
-                ren.sharedMaterial = _scrapBaseMaterial;
-            return go.AddComponent<ScrapItemView>();
+            var go = new GameObject("PooledScrap");
+            var view = go.AddComponent<ScrapItemView>();
+            view.InitializeVisuals(_scrapBaseMaterial, _crateMaterial, _metalMaterial, _ecoMaterial);
+            return view;
         }
     }
 }

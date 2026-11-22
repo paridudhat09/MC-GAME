@@ -36,10 +36,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         /// </summary>
         public static event Action<OfflineRewardInfo> OnOfflineEarningsReady;
 
-        /// <summary>
-        /// Hook for rewarded video ads (M12 AdManager subscribes here; falls back to grant in dev builds).
-        /// </summary>
-        public static event Action<Action<bool>> OnRequestDoubleOfflineAd;
+        private const int DoubleClaimGemCost = 2;
 
         private void Awake()
         {
@@ -148,35 +145,24 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         }
 
         /// <summary>
-        /// Requests a rewarded ad for 2x offline coins or invokes fallback immediately.
+        /// Spends in-game Gems (zero ads) to double pending offline earnings.
         /// </summary>
         public void RequestDoubleClaim(Action<bool> onCompleted = null)
         {
-            if (!PendingReward.isValid)
+            if (!PendingReward.isValid || GameManager.Instance == null)
             {
                 onCompleted?.Invoke(false);
                 return;
             }
 
-            if (OnRequestDoubleOfflineAd != null)
-            {
-                OnRequestDoubleOfflineAd.Invoke(watched =>
-                {
-                    if (watched)
-                    {
-                        ClaimPending(true);
-                        onCompleted?.Invoke(true);
-                    }
-                    else
-                    {
-                        onCompleted?.Invoke(false);
-                    }
-                });
-            }
-            else
+            if (GameManager.Instance.TrySpendGems(DoubleClaimGemCost))
             {
                 ClaimPending(true);
                 onCompleted?.Invoke(true);
+            }
+            else
+            {
+                onCompleted?.Invoke(false);
             }
         }
 

@@ -11,11 +11,17 @@ namespace ScrapRecyclingFactoryTycoon.Factory
     }
 
     /// <summary>
-    /// Pooled conveyor scrap piece whose visual tint, scale, and base coin value evolve as it passes machines.
+    /// Pooled conveyor scrap piece whose 3D model cluster, tint, and base coin value evolve cleanly
+    /// as it passes Sorter, Shredder, and Washer stations.
     /// </summary>
     public class ScrapItemView : MonoBehaviour
     {
         [SerializeField] private Renderer _renderer;
+
+        private GameObject _rawVisual;
+        private GameObject _sortedVisual;
+        private GameObject _shreddedVisual;
+        private GameObject _washedVisual;
 
         private int _waypointIndex;
         private ScrapProcessStage _stage;
@@ -25,12 +31,12 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
-        private static readonly Color[] StageColors =
+        private static readonly Color[] RawAccentColors =
         {
-            new Color(0.88f, 0.36f, 0.25f), // Raw mixed scrap
-            new Color(0.24f, 0.62f, 0.96f), // Sorted plastic/metal
-            new Color(0.95f, 0.72f, 0.20f), // Shredded flakes
-            new Color(0.22f, 0.88f, 0.56f)  // Washed eco pellets
+            new Color(0.92f, 0.36f, 0.22f),
+            new Color(0.24f, 0.68f, 0.96f),
+            new Color(0.95f, 0.72f, 0.18f),
+            new Color(0.45f, 0.85f, 0.42f)
         };
 
         public int WaypointIndex
@@ -49,16 +55,61 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             _mpb = new MaterialPropertyBlock();
         }
 
+        /// <summary>
+        /// Builds multi-piece stage meshes once per pooled instance for clear visual progression.
+        /// </summary>
+        public void InitializeVisuals(Material scrapMat, Material crateMat, Material metalMat, Material ecoMat)
+        {
+            if (_rawVisual != null) return;
+
+            Material tintBase = scrapMat != null ? scrapMat : (_renderer != null ? _renderer.sharedMaterial : null);
+            Material wood = crateMat != null ? crateMat : tintBase;
+            Material metal = metalMat != null ? metalMat : tintBase;
+            Material eco = ecoMat != null ? ecoMat : tintBase;
+
+            // 1. Raw mixed scrap cluster (tilted mini crate + crushed plastic bottle + scrap plate)
+            _rawVisual = new GameObject("RawCluster");
+            _rawVisual.transform.SetParent(transform, false);
+            var rawCrate = AddPart(_rawVisual.transform, PrimitiveType.Cube, new Vector3(-0.06f, 0.11f, -0.04f), new Vector3(0.24f, 0.20f, 0.22f), Quaternion.Euler(6f, 18f, -8f), wood);
+            AddPart(_rawVisual.transform, PrimitiveType.Cylinder, new Vector3(0.11f, 0.11f, 0.08f), new Vector3(0.12f, 0.11f, 0.12f), Quaternion.Euler(22f, 12f, 65f), tintBase);
+            _renderer = rawCrate;
+
+            // 2. Sorted strapped plastic/paper bale
+            _sortedVisual = new GameObject("SortedBale");
+            _sortedVisual.transform.SetParent(transform, false);
+            var sortedCore = AddPart(_sortedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.13f, 0f), new Vector3(0.32f, 0.22f, 0.26f), Quaternion.identity, tintBase);
+            TintRenderer(sortedCore, new Color(0.22f, 0.65f, 0.98f));
+            AddPart(_sortedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.13f, 0f), new Vector3(0.34f, 0.24f, 0.06f), Quaternion.identity, metal);
+
+            // 3. Shredded metallic flake tray
+            _shreddedVisual = new GameObject("ShreddedTray");
+            _shreddedVisual.transform.SetParent(transform, false);
+            AddPart(_shreddedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.06f, 0f), new Vector3(0.34f, 0.08f, 0.30f), Quaternion.identity, metal);
+            var n1 = AddPart(_shreddedVisual.transform, PrimitiveType.Cube, new Vector3(-0.06f, 0.16f, -0.03f), new Vector3(0.14f, 0.14f, 0.14f), Quaternion.Euler(20f, 35f, 12f), tintBase);
+            var n2 = AddPart(_shreddedVisual.transform, PrimitiveType.Cube, new Vector3(0.07f, 0.15f, 0.04f), new Vector3(0.13f, 0.12f, 0.13f), Quaternion.Euler(-15f, 18f, 24f), tintBase);
+            TintRenderer(n1, new Color(0.96f, 0.72f, 0.20f));
+            TintRenderer(n2, new Color(0.84f, 0.88f, 0.94f));
+
+            // 4. Washed eco ingots / refined pellet pack
+            _washedVisual = new GameObject("WashedIngots");
+            _washedVisual.transform.SetParent(transform, false);
+            AddPart(_washedVisual.transform, PrimitiveType.Cube, new Vector3(-0.08f, 0.08f, 0f), new Vector3(0.13f, 0.11f, 0.30f), Quaternion.identity, metal);
+            AddPart(_washedVisual.transform, PrimitiveType.Cube, new Vector3(0.08f, 0.08f, 0f), new Vector3(0.13f, 0.11f, 0.30f), Quaternion.identity, metal);
+            AddPart(_washedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.19f, 0f), new Vector3(0.14f, 0.10f, 0.30f), Quaternion.identity, eco);
+        }
+
         public void ResetForSpawn(int variantSeed)
         {
             _waypointIndex = 0;
             _stage = ScrapProcessStage.Raw;
             _valueMultiplier = 1.0;
 
-            float s = 0.28f + (variantSeed % 3) * 0.04f;
-            transform.localScale = new Vector3(s, s * 0.8f, s);
+            transform.localScale = Vector3.one;
             transform.rotation = Quaternion.Euler(0f, (variantSeed * 37) % 360, 0f);
-            ApplyStageColor();
+            SetActiveStageVisual(ScrapProcessStage.Raw);
+
+            if (_renderer != null)
+                TintRenderer(_renderer, RawAccentColors[Mathf.Abs(variantSeed) % RawAccentColors.Length]);
         }
 
         public void AdvanceStage(ScrapProcessStage nextStage, double stageValueMultiplier = 1.45)
@@ -67,24 +118,41 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             _stage = nextStage;
             _valueMultiplier *= stageValueMultiplier;
 
-            float baseScale = 0.30f - (int)_stage * 0.03f;
-            transform.localScale = _stage == ScrapProcessStage.Washed
-                ? new Vector3(baseScale * 1.15f, baseScale * 0.55f, baseScale * 1.15f)
-                : new Vector3(baseScale, baseScale, baseScale);
-
-            ApplyStageColor();
+            transform.rotation = Quaternion.identity;
+            SetActiveStageVisual(_stage);
         }
 
-        private void ApplyStageColor()
+        private void SetActiveStageVisual(ScrapProcessStage stage)
         {
-            if (_renderer == null) return;
-            if (_mpb == null) _mpb = new MaterialPropertyBlock();
+            if (_rawVisual != null) _rawVisual.SetActive(stage == ScrapProcessStage.Raw);
+            if (_sortedVisual != null) _sortedVisual.SetActive(stage == ScrapProcessStage.Sorted);
+            if (_shreddedVisual != null) _shreddedVisual.SetActive(stage == ScrapProcessStage.Shredded);
+            if (_washedVisual != null) _washedVisual.SetActive(stage == ScrapProcessStage.Washed);
+        }
 
-            Color col = StageColors[Mathf.Clamp((int)_stage, 0, StageColors.Length - 1)];
-            _renderer.GetPropertyBlock(_mpb);
+        private void TintRenderer(Renderer ren, Color col)
+        {
+            if (ren == null) return;
+            if (_mpb == null) _mpb = new MaterialPropertyBlock();
+            ren.GetPropertyBlock(_mpb);
             _mpb.SetColor(BaseColorId, col);
             _mpb.SetColor(ColorId, col);
-            _renderer.SetPropertyBlock(_mpb);
+            ren.SetPropertyBlock(_mpb);
+        }
+
+        private static Renderer AddPart(Transform parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Quaternion rot, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = type.ToString();
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = rot;
+            go.transform.localScale = scale;
+            var c = go.GetComponent<Collider>();
+            if (c != null) Destroy(c);
+            var r = go.GetComponent<Renderer>();
+            if (r != null && mat != null) r.sharedMaterial = mat;
+            return r;
         }
     }
 }
