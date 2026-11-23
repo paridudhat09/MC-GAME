@@ -89,6 +89,10 @@ namespace ScrapRecyclingFactoryTycoon.Workers
 
         private bool IsBotActive()
         {
+            var d = GameManager.Instance != null ? GameManager.Instance.Data : null;
+            if (d == null || !d.automationUnlocked || d.starterBuildStep < 2)
+                return false;
+
             if (_activeByDefault) return true;
             if (EconomyManager.Instance == null) return false;
             var entry = EconomyManager.Instance.GetWorkerEntry(_workerId);

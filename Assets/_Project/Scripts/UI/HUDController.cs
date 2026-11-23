@@ -47,12 +47,21 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private UnityEngine.UI.Button _shopTabButton;
         [SerializeField] private UnityEngine.UI.Button _cityTabButton;
 
+        [Header("Build Onboarding & Quick Reset")]
+        [SerializeField] private GameObject _buildBannerContainer;
+        [SerializeField] private TMP_Text _buildStepTitleText;
+        [SerializeField] private UnityEngine.UI.Button _buildStepActionButton;
+        [SerializeField] private TMP_Text _buildStepActionLabel;
+        [SerializeField] private UnityEngine.UI.Button _resetProgressButton;
+
         [Header("Feedback Toast & Scene Popups")]
         [SerializeField] private GameObject _toastContainer;
         [SerializeField] private TMP_Text _toastText;
         [SerializeField] private OfflineEarningsPopup _offlinePopup;
         [SerializeField] private SettingsPopup _settingsPopup;
+        [SerializeField] private AutomationShopPopup _shopPopup;
         [SerializeField] private FactoryController _factoryController;
+        [SerializeField] private FactoryStarterController _starterController;
 
         private float _toastTimer;
         private float _hudRefreshTimer;
@@ -76,8 +85,11 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_machinesTabButton != null) _machinesTabButton.onClick.AddListener(() => HandleTabClick("Machines", "Machines Upgrade panel comes in M5!"));
             if (_workersTabButton != null) _workersTabButton.onClick.AddListener(() => HandleTabClick("Workers", "Workers & Bots panel comes in M6!"));
             if (_ordersTabButton != null) _ordersTabButton.onClick.AddListener(() => HandleTabClick("Orders", "Buyer Orders panel comes in M7!"));
-            if (_shopTabButton != null) _shopTabButton.onClick.AddListener(() => HandleTabClick("Shop", "Gem Boosts & Bot Skins Shop comes in M10!"));
+            if (_shopTabButton != null) _shopTabButton.onClick.AddListener(OpenShopPopup);
             if (_cityTabButton != null) _cityTabButton.onClick.AddListener(() => HandleTabClick("City", "City Map panel comes in M9!"));
+
+            if (_buildStepActionButton != null) _buildStepActionButton.onClick.AddListener(OnBuildActionClicked);
+            if (_resetProgressButton != null) _resetProgressButton.onClick.AddListener(OnResetProgressClicked);
         }
 
         private void OnEnable()
@@ -88,6 +100,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             EventBus.OnIncomeRateChanged += OnIncomeChanged;
             EventBus.OnStageUnlocked += OnStageChanged;
             OfflineEarningsManager.OnOfflineEarningsReady += HandleOfflineReady;
+            FactoryStarterController.OnStarterProgressionChanged += RefreshAll;
         }
 
         private void OnDisable()
@@ -98,12 +111,14 @@ namespace ScrapRecyclingFactoryTycoon.UI
             EventBus.OnIncomeRateChanged -= OnIncomeChanged;
             EventBus.OnStageUnlocked -= OnStageChanged;
             OfflineEarningsManager.OnOfflineEarningsReady -= HandleOfflineReady;
+            FactoryStarterController.OnStarterProgressionChanged -= RefreshAll;
         }
 
         private void Start()
         {
             if (_offlinePopup != null) _offlinePopup.gameObject.SetActive(false);
             if (_settingsPopup != null) _settingsPopup.gameObject.SetActive(false);
+            if (_shopPopup != null) _shopPopup.gameObject.SetActive(false);
             if (_toastContainer != null) _toastContainer.SetActive(false);
 
             if (GameManager.Instance != null)
@@ -169,7 +184,12 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_greenPointsText != null) _greenPointsText.text = d.greenPoints.ToString();
 
             double rate = eco != null ? eco.TotalIncomePerSec : 4.0;
-            if (_incomeRateText != null) _incomeRateText.text = $"{NumberFormatter.FormatCurrency(rate)}/s";
+            bool isManual = !d.automationUnlocked || d.starterBuildStep < 2;
+            if (_incomeRateText != null)
+            {
+                _incomeRateText.text = isManual ? "MANUAL" : $"{NumberFormatter.FormatCurrency(rate)}/s";
+                _incomeRateText.color = isManual ? new Color(1f, 0.82f, 0.40f) : new Color(0.29f, 0.87f, 0.50f);
+            }
 
             if (_playerLevelText != null) _playerLevelText.text = $"LV.{d.playerLevel}";
             if (_xpFillRect != null && eco != null)
@@ -203,6 +223,11 @@ namespace ScrapRecyclingFactoryTycoon.UI
                     _nextStageButton.interactable = false;
                     _nextStageLabel.text = "MAX STAGE";
                 }
+                else if (d.starterBuildStep < 2)
+                {
+                    _nextStageButton.interactable = false;
+                    _nextStageLabel.text = "SETUP\nFIRST";
+                }
                 else
                 {
                     _nextStageLabel.text = $"NEXT\n${NumberFormatter.Format(nextStage.unlockCost)}";
@@ -210,8 +235,82 @@ namespace ScrapRecyclingFactoryTycoon.UI
                 }
             }
 
+            RefreshBuildOnboardingBanner(d);
             RefreshBoostLabel();
             RefreshGiftLabel();
+        }
+
+        private void RefreshBuildOnboardingBanner(SaveData d)
+        {
+            if (_buildBannerContainer == null) return;
+
+            if (d.automationUnlocked)
+            {
+                _buildBannerContainer.SetActive(false);
+                return;
+            }
+
+            _buildBannerContainer.SetActive(true);
+            if (d.starterBuildStep == 0)
+            {
+                if (_buildStepTitleText != null) _buildStepTitleText.text = "STEP 1/3: BUILD CONVEYOR TRACK";
+                if (_buildStepActionLabel != null) _buildStepActionLabel.text = $"BUILD ${FactoryStarterController.ConveyorBuildCost:F0}";
+                if (_buildStepActionButton != null) _buildStepActionButton.interactable = d.coins >= FactoryStarterController.ConveyorBuildCost;
+            }
+            else if (d.starterBuildStep == 1)
+            {
+                if (_buildStepTitleText != null) _buildStepTitleText.text = "STEP 2/3: PLACE BLUE SORTER";
+                if (_buildStepActionLabel != null) _buildStepActionLabel.text = $"BUILD ${FactoryStarterController.SorterBuildCost:F0}";
+                if (_buildStepActionButton != null) _buildStepActionButton.interactable = d.coins >= FactoryStarterController.SorterBuildCost;
+            }
+            else
+            {
+                if (_buildStepTitleText != null) _buildStepTitleText.text = "MANUAL RUN: Tap Truck/Collect! Get Auto in SHOP";
+                if (_buildStepActionLabel != null) _buildStepActionLabel.text = "SHOP";
+                if (_buildStepActionButton != null) _buildStepActionButton.interactable = true;
+            }
+        }
+
+        private void OnBuildActionClicked()
+        {
+            var d = GameManager.Instance != null ? GameManager.Instance.Data : null;
+            if (d == null || _starterController == null) return;
+
+            if (d.starterBuildStep == 0)
+            {
+                if (_starterController.TryBuildConveyorTrack())
+                    ShowToast("Track Built! Now place the Sorter Machine!");
+                else
+                    ShowToast("Need $25 Coins to build Conveyor!");
+            }
+            else if (d.starterBuildStep == 1)
+            {
+                if (_starterController.TryBuildSorterMachine())
+                    ShowToast("Sorter Placed! Tap TRUCK or COLLECT to run manually!");
+                else
+                    ShowToast("Need $50 Coins to place Sorter!");
+            }
+            else if (!d.automationUnlocked)
+            {
+                OpenShopPopup();
+            }
+        }
+
+        private void OnResetProgressClicked()
+        {
+            _starterController?.ResetProgressAndRestart();
+            RefreshAll();
+            ShowToast("Progress Reset — Scrap Truck Arriving!");
+        }
+
+        private void OpenShopPopup()
+        {
+            OnBottomTabSelected?.Invoke("Shop");
+            if (_shopPopup == null) return;
+            if (UIManager.Instance != null)
+                UIManager.Instance.PushPopup(_shopPopup);
+            else
+                _shopPopup.Show();
         }
 
         public void ShowToast(string message, float duration = 2.0f)
