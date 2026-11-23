@@ -70,11 +70,13 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public long lastFreeGiftUtcTicks = 0;
         public float boost2xRemainingSeconds = 0f;
 
-        // Monetization & Onboarding
+        // Onboarding & Automation Progression
         public bool adsRemoved = false;
         public bool starterPackClaimed = false;
         public bool tutorialCompleted = false;
         public int tutorialStep = 0;
+        public int starterBuildStep = 0;      // 0: Truck Arrived, 1: Track Built, 2: Sorter Built
+        public bool automationUnlocked = false;
         public bool rateUsPrompted = false;
 
         // Settings

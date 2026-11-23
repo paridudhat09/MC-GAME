@@ -94,9 +94,9 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         /// </summary>
         public void RefreshUnlockState()
         {
-            int currentStage = GameManager.Instance != null && GameManager.Instance.Data != null
-                ? GameManager.Instance.Data.currentStage
-                : 1;
+            var gmData = GameManager.Instance != null ? GameManager.Instance.Data : null;
+            int currentStage = gmData != null ? gmData.currentStage : 1;
+            int buildStep = gmData != null ? gmData.starterBuildStep : 2;
 
             int reqStage = 1;
             if (EconomyManager.Instance != null)
@@ -105,7 +105,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 if (data != null) reqStage = data.unlockStage;
             }
 
-            IsUnlocked = currentStage >= reqStage;
+            bool starterReady = _machineId != "sorter" || buildStep >= 2;
+            IsUnlocked = currentStage >= reqStage && starterReady;
             gameObject.SetActive(IsUnlocked);
             ApplyBeaconColor(IsUnlocked ? new Color(0.22f, 0.92f, 0.45f) : Color.red);
         }

@@ -53,13 +53,18 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing)
                 return;
 
-            if (_waypoints == null || _waypoints.Length < 2) return;
+            var gmData = GameManager.Instance != null ? GameManager.Instance.Data : null;
+            int buildStep = gmData != null ? gmData.starterBuildStep : 2;
+            bool isAuto = gmData != null && gmData.automationUnlocked;
+
+            if (buildStep < 1 || _waypoints == null || _waypoints.Length < 2)
+                return;
 
             float boostMult = EconomyManager.Instance != null && EconomyManager.Instance.Is2xBoostActive ? 1.5f : 1f;
             float speed = _baseSpeed * boostMult;
             float dt = Time.deltaTime;
 
-            if (_beltSurfaceMaterial != null)
+            if (_beltSurfaceMaterial != null && (isAuto || _activeItems.Count > 0))
             {
                 _beltUvOffset = (_beltUvOffset + speed * dt * 0.65f) % 10f;
                 Vector2 offset = new Vector2(0f, -_beltUvOffset);
@@ -76,11 +81,14 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                     _sellDropPoint.localScale = Vector3.one;
             }
 
-            _spawnTimer += dt;
-            if (_spawnTimer >= _ambientSpawnInterval)
+            if (isAuto)
             {
-                _spawnTimer = 0f;
-                TrySpawnScrap();
+                _spawnTimer += dt;
+                if (_spawnTimer >= _ambientSpawnInterval)
+                {
+                    _spawnTimer = 0f;
+                    TrySpawnScrap();
+                }
             }
 
             for (int i = _activeItems.Count - 1; i >= 0; i--)
@@ -125,6 +133,9 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         /// </summary>
         public bool TrySpawnScrap()
         {
+            var gmData = GameManager.Instance != null ? GameManager.Instance.Data : null;
+            if (gmData != null && gmData.starterBuildStep < 1)
+                return false;
             if (_waypoints == null || _waypoints.Length == 0 || _activeItems.Count >= _maxActiveItems)
                 return false;
 
@@ -133,6 +144,20 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             item.ResetForSpawn(_spawnCounter++);
             _activeItems.Add(item);
             return true;
+        }
+
+        /// <summary>
+        /// Clears all in-flight conveyor scrap items back into the pool (used during progress reset).
+        /// </summary>
+        public void ClearAllItems()
+        {
+            for (int i = _activeItems.Count - 1; i >= 0; i--)
+            {
+                if (_activeItems[i] != null)
+                    _pool?.Release(_activeItems[i]);
+            }
+            _activeItems.Clear();
+            _spawnTimer = 0f;
         }
 
         /// <summary>

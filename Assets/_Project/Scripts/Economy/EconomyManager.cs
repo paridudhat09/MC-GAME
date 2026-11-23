@@ -133,6 +133,10 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             int ticks = Mathf.Min(10, (int)(_tickTimer / interval));
             _tickTimer -= ticks * interval;
 
+            // Passive idle coins activate once player completes starter setup & unlocks Automation in Shop
+            if (!gm.Data.automationUnlocked || gm.Data.starterBuildStep < 2)
+                return;
+
             double rate = TotalIncomePerSec;
             if (rate <= 0.0) return;
 
