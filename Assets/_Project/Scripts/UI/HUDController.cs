@@ -60,12 +60,14 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private OfflineEarningsPopup _offlinePopup;
         [SerializeField] private SettingsPopup _settingsPopup;
         [SerializeField] private AutomationShopPopup _shopPopup;
+        [SerializeField] private MachinesPanel _machinesPanel;
         [SerializeField] private FactoryController _factoryController;
         [SerializeField] private FactoryStarterController _starterController;
 
         private float _toastTimer;
         private float _hudRefreshTimer;
         private int _lastReportedSecond = -1;
+        private ScreenBase _activeDrawerPanel;
 
         public static event Action<string> OnBottomTabSelected;
 
@@ -82,12 +84,13 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_dailyGiftButton != null) _dailyGiftButton.onClick.AddListener(OnDailyGiftClicked);
             if (_autoCollectButton != null) _autoCollectButton.onClick.AddListener(OnAutoCollectClicked);
 
-            if (_machinesTabButton != null) _machinesTabButton.onClick.AddListener(() => HandleTabClick("Machines", "Machines Upgrade panel comes in M5!"));
+            if (_machinesTabButton != null) _machinesTabButton.onClick.AddListener(ToggleMachinesPanel);
             if (_workersTabButton != null) _workersTabButton.onClick.AddListener(() => HandleTabClick("Workers", "Workers & Bots panel comes in M6!"));
             if (_ordersTabButton != null) _ordersTabButton.onClick.AddListener(() => HandleTabClick("Orders", "Buyer Orders panel comes in M7!"));
             if (_shopTabButton != null) _shopTabButton.onClick.AddListener(OpenShopPopup);
             if (_cityTabButton != null) _cityTabButton.onClick.AddListener(() => HandleTabClick("City", "City Map panel comes in M9!"));
 
+            if (_machinesPanel != null) _machinesPanel.OnCloseRequested += CloseActiveDrawer;
             if (_buildStepActionButton != null) _buildStepActionButton.onClick.AddListener(OnBuildActionClicked);
             if (_resetProgressButton != null) _resetProgressButton.onClick.AddListener(OnResetProgressClicked);
         }
@@ -119,6 +122,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_offlinePopup != null) _offlinePopup.gameObject.SetActive(false);
             if (_settingsPopup != null) _settingsPopup.gameObject.SetActive(false);
             if (_shopPopup != null) _shopPopup.gameObject.SetActive(false);
+            if (_machinesPanel != null) _machinesPanel.gameObject.SetActive(false);
             if (_toastContainer != null) _toastContainer.SetActive(false);
 
             if (GameManager.Instance != null)
@@ -163,6 +167,11 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
         public override bool OnBackPressed()
         {
+            if (_activeDrawerPanel != null && _activeDrawerPanel.IsVisible)
+            {
+                CloseActiveDrawer();
+                return true;
+            }
             if (_settingsPopup != null)
             {
                 OpenSettingsPopup();
@@ -298,13 +307,44 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
         private void OnResetProgressClicked()
         {
+            CloseActiveDrawer();
             _starterController?.ResetProgressAndRestart();
             RefreshAll();
             ShowToast("Progress Reset — Scrap Truck Arriving!");
         }
 
+        private void ToggleMachinesPanel()
+        {
+            OnBottomTabSelected?.Invoke("Machines");
+            ToggleDrawerPanel(_machinesPanel);
+        }
+
+        private void ToggleDrawerPanel(ScreenBase panel)
+        {
+            if (panel == null) return;
+            if (_activeDrawerPanel == panel && panel.IsVisible)
+            {
+                CloseActiveDrawer();
+                return;
+            }
+
+            CloseActiveDrawer();
+            _activeDrawerPanel = panel;
+            panel.Show();
+        }
+
+        private void CloseActiveDrawer()
+        {
+            if (_activeDrawerPanel != null)
+            {
+                _activeDrawerPanel.Hide();
+                _activeDrawerPanel = null;
+            }
+        }
+
         private void OpenShopPopup()
         {
+            CloseActiveDrawer();
             OnBottomTabSelected?.Invoke("Shop");
             if (_shopPopup == null) return;
             if (UIManager.Instance != null)
@@ -398,6 +438,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
         private void OpenSettingsPopup()
         {
+            CloseActiveDrawer();
             if (_settingsPopup == null) return;
             if (UIManager.Instance != null)
                 UIManager.Instance.PushPopup(_settingsPopup);
@@ -407,12 +448,14 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
         private void HandleTabClick(string tabName, string infoMsg)
         {
+            CloseActiveDrawer();
             OnBottomTabSelected?.Invoke(tabName);
             ShowToast(infoMsg);
         }
 
         private void HandleOfflineReady(OfflineRewardInfo info)
         {
+            CloseActiveDrawer();
             if (info.isValid && _offlinePopup != null)
                 _offlinePopup.BindAndShow(info);
         }
