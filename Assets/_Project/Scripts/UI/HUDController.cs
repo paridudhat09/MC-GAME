@@ -39,6 +39,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private UnityEngine.UI.Button _dailyGiftButton;
         [SerializeField] private TMP_Text _dailyGiftLabel;
         [SerializeField] private UnityEngine.UI.Button _autoCollectButton;
+        [SerializeField] private TMP_Text _autoCollectLabel;
 
         [Header("Bottom Navigation Tabs")]
         [SerializeField] private UnityEngine.UI.Button _machinesTabButton;
@@ -148,7 +149,13 @@ namespace ScrapRecyclingFactoryTycoon.UI
                     _toastContainer.SetActive(false);
             }
 
-            // Update countdown badges once per second only when Boost timer is running
+            // Update countdown badges cleanly when 2x Boost or Auto-Collect recharge timer is active
+            if (_autoCollectLabel != null && _factoryController != null)
+            {
+                float rem = _factoryController.CollectCooldownRemaining;
+                _autoCollectLabel.text = rem > 0.1f ? $"{rem:0.0}s" : "COLLECT";
+            }
+
             if (EconomyManager.Instance != null && EconomyManager.Instance.Is2xBoostActive)
             {
                 _hudRefreshTimer += Time.unscaledDeltaTime;

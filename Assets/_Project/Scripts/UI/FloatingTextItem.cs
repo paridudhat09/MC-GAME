@@ -64,7 +64,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_label != null)
             {
                 Color c = _baseColor;
-                c.a = 1f - (t * t);
+                c.a = t < 0.65f ? 1f : 1f - Mathf.Pow((t - 0.65f) / 0.35f, 1.4f);
                 _label.color = c;
             }
 

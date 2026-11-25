@@ -26,6 +26,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         private int _waypointIndex;
         private ScrapProcessStage _stage;
         private double _valueMultiplier = 1.0;
+        private bool _isBeingProcessed;
         private MaterialPropertyBlock _mpb;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -43,6 +44,12 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         {
             get => _waypointIndex;
             set => _waypointIndex = value;
+        }
+
+        public bool IsBeingProcessed
+        {
+            get => _isBeingProcessed;
+            set => _isBeingProcessed = value;
         }
 
         public ScrapProcessStage ProcessStage => _stage;
@@ -67,19 +74,23 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             Material metal = metalMat != null ? metalMat : tintBase;
             Material eco = ecoMat != null ? ecoMat : tintBase;
 
-            // 1. Raw mixed scrap cluster (tilted mini crate + crushed plastic bottle + scrap plate)
+            // 1. Raw mixed scrap cluster (vivid plastic bottle + tilted scrap cube + metal lid)
             _rawVisual = new GameObject("RawCluster");
             _rawVisual.transform.SetParent(transform, false);
-            var rawCrate = AddPart(_rawVisual.transform, PrimitiveType.Cube, new Vector3(-0.06f, 0.11f, -0.04f), new Vector3(0.24f, 0.20f, 0.22f), Quaternion.Euler(6f, 18f, -8f), wood);
-            AddPart(_rawVisual.transform, PrimitiveType.Cylinder, new Vector3(0.11f, 0.11f, 0.08f), new Vector3(0.12f, 0.11f, 0.12f), Quaternion.Euler(22f, 12f, 65f), tintBase);
+            var rawCrate = AddPart(_rawVisual.transform, PrimitiveType.Cube, new Vector3(-0.05f, 0.10f, -0.03f), new Vector3(0.22f, 0.18f, 0.20f), Quaternion.Euler(4f, 16f, -6f), tintBase);
+            var bottle = AddPart(_rawVisual.transform, PrimitiveType.Cylinder, new Vector3(0.09f, 0.11f, 0.06f), new Vector3(0.11f, 0.10f, 0.11f), Quaternion.Euler(18f, 10f, 58f), tintBase);
+            TintRenderer(bottle, new Color(0.18f, 0.78f, 0.98f));
+            var bottleCap = AddPart(_rawVisual.transform, PrimitiveType.Cylinder, new Vector3(0.16f, 0.15f, 0.09f), new Vector3(0.06f, 0.04f, 0.06f), Quaternion.Euler(18f, 10f, 58f), tintBase);
+            TintRenderer(bottleCap, new Color(0.95f, 0.30f, 0.22f));
             _renderer = rawCrate;
 
-            // 2. Sorted strapped plastic/paper bale
+            // 2. Sorted strapped recycling bale (clean sky-blue/emerald bale + double steel straps)
             _sortedVisual = new GameObject("SortedBale");
             _sortedVisual.transform.SetParent(transform, false);
-            var sortedCore = AddPart(_sortedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.13f, 0f), new Vector3(0.32f, 0.22f, 0.26f), Quaternion.identity, tintBase);
-            TintRenderer(sortedCore, new Color(0.22f, 0.65f, 0.98f));
-            AddPart(_sortedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.13f, 0f), new Vector3(0.34f, 0.24f, 0.06f), Quaternion.identity, metal);
+            var sortedCore = AddPart(_sortedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.13f, 0f), new Vector3(0.32f, 0.22f, 0.28f), Quaternion.identity, tintBase);
+            TintRenderer(sortedCore, new Color(0.16f, 0.72f, 0.98f));
+            AddPart(_sortedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.13f, -0.07f), new Vector3(0.34f, 0.24f, 0.045f), Quaternion.identity, metal);
+            AddPart(_sortedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.13f, 0.07f), new Vector3(0.34f, 0.24f, 0.045f), Quaternion.identity, metal);
 
             // 3. Shredded metallic flake tray
             _shreddedVisual = new GameObject("ShreddedTray");
@@ -103,6 +114,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             _waypointIndex = 0;
             _stage = ScrapProcessStage.Raw;
             _valueMultiplier = 1.0;
+            _isBeingProcessed = false;
 
             transform.localScale = Vector3.one;
             transform.rotation = Quaternion.Euler(0f, (variantSeed * 37) % 360, 0f);
