@@ -12,7 +12,7 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static GameManager Instance { get; private set; }
 
         [Header("Persistence")]
-        [SerializeField] private float _autoSaveIntervalSeconds = 30f;
+        [SerializeField] private float _autoSaveIntervalSeconds = 5f;
 
         /// <summary>
         /// Active save state loaded via SaveSystem.
@@ -58,6 +58,12 @@ namespace ScrapRecyclingFactoryTycoon.Core
         private void OnApplicationQuit()
         {
             SaveNow();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                SaveNow();
         }
 
         /// <summary>

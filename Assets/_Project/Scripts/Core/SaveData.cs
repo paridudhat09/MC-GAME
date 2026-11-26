@@ -15,6 +15,25 @@ namespace ScrapRecyclingFactoryTycoon.Core
     }
 
     /// <summary>
+    /// Serializable buyer order contract persisted cleanly across sessions.
+    /// </summary>
+    [Serializable]
+    public class BuyerOrderEntry
+    {
+        public string orderId;
+        public string buyerName;
+        public string resourceName;
+        public string resourceType;
+        public int requiredUnits;
+        public int deliveredUnits;
+        public double coinReward;
+        public int gemReward;
+        public float remainingSeconds;
+        public float durationSeconds;
+        public int minStage;
+    }
+
+    /// <summary>
     /// Serializable player settings block persisted across sessions.
     /// </summary>
     [Serializable]
@@ -59,6 +78,7 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public List<LevelEntry> machines = new List<LevelEntry>();
         public List<LevelEntry> workers = new List<LevelEntry>();
         public List<LevelEntry> districts = new List<LevelEntry>();
+        public List<BuyerOrderEntry> activeOrders = new List<BuyerOrderEntry>();
         public List<string> unlockedSkins = new List<string> { "default" };
         public string equippedSkin = "default";
 

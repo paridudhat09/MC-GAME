@@ -333,7 +333,12 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             if (_sellQueuedCount > 0)
             {
                 if (GameManager.Instance != null)
+                {
                     GameManager.Instance.AddCoins(payout);
+                    GameManager.Instance.SaveNow();
+                }
+
+                OrderManager.Instance?.NotifyScrapDelivered(_sellQueuedCount);
 
                 if (_floatingSpawner != null)
                     _floatingSpawner.SpawnCoinPopup(popupPos, payout);
