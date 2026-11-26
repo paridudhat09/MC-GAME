@@ -62,6 +62,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private SettingsPopup _settingsPopup;
         [SerializeField] private AutomationShopPopup _shopPopup;
         [SerializeField] private MachinesPanel _machinesPanel;
+        [SerializeField] private WorkersPanel _workersPanel;
         [SerializeField] private FactoryController _factoryController;
         [SerializeField] private FactoryStarterController _starterController;
 
@@ -86,12 +87,13 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_autoCollectButton != null) _autoCollectButton.onClick.AddListener(OnAutoCollectClicked);
 
             if (_machinesTabButton != null) _machinesTabButton.onClick.AddListener(ToggleMachinesPanel);
-            if (_workersTabButton != null) _workersTabButton.onClick.AddListener(() => HandleTabClick("Workers", "Workers & Bots panel comes in M6!"));
+            if (_workersTabButton != null) _workersTabButton.onClick.AddListener(ToggleWorkersPanel);
             if (_ordersTabButton != null) _ordersTabButton.onClick.AddListener(() => HandleTabClick("Orders", "Buyer Orders panel comes in M7!"));
             if (_shopTabButton != null) _shopTabButton.onClick.AddListener(OpenShopPopup);
             if (_cityTabButton != null) _cityTabButton.onClick.AddListener(() => HandleTabClick("City", "City Map panel comes in M9!"));
 
             if (_machinesPanel != null) _machinesPanel.OnCloseRequested += CloseActiveDrawer;
+            if (_workersPanel != null) _workersPanel.OnCloseRequested += CloseActiveDrawer;
             if (_buildStepActionButton != null) _buildStepActionButton.onClick.AddListener(OnBuildActionClicked);
             if (_resetProgressButton != null) _resetProgressButton.onClick.AddListener(OnResetProgressClicked);
         }
@@ -124,6 +126,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_settingsPopup != null) _settingsPopup.gameObject.SetActive(false);
             if (_shopPopup != null) _shopPopup.gameObject.SetActive(false);
             if (_machinesPanel != null) _machinesPanel.gameObject.SetActive(false);
+            if (_workersPanel != null) _workersPanel.gameObject.SetActive(false);
             if (_toastContainer != null) _toastContainer.SetActive(false);
 
             if (GameManager.Instance != null)
@@ -324,6 +327,12 @@ namespace ScrapRecyclingFactoryTycoon.UI
         {
             OnBottomTabSelected?.Invoke("Machines");
             ToggleDrawerPanel(_machinesPanel);
+        }
+
+        private void ToggleWorkersPanel()
+        {
+            OnBottomTabSelected?.Invoke("Workers");
+            ToggleDrawerPanel(_workersPanel);
         }
 
         private void ToggleDrawerPanel(ScreenBase panel)
