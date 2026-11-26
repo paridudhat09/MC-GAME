@@ -6,18 +6,21 @@ using ScrapRecyclingFactoryTycoon.Factory;
 namespace ScrapRecyclingFactoryTycoon.Workers
 {
     /// <summary>
-    /// Waypoint-patrolling 3D Collector Bot carrying raw scrap from pickup/truck bay
-    /// onto the ConveyorSystem, reading speed/capacity scaling from WorkerDataSO.
+    /// Waypoint-patrolling 3D Factory Bot supporting Collector Bot (scrap-spawning),
+    /// Loader Bot, Repair Drone (overhead rotor spin), and Seller AI units, scaling patrol
+    /// speed and carried batch cleanly from WorkerDataSO.
     /// </summary>
     public class BotController : MonoBehaviour
     {
         [Header("Binding & Route")]
         [SerializeField] private string _workerId = "collector";
-        [SerializeField] private bool _activeByDefault = true;
+        [SerializeField] private bool _activeByDefault = false;
+        [SerializeField] private bool _spawnsBeltScrap = false;
         [SerializeField] private ConveyorSystem _conveyor;
         [SerializeField] private Transform _pickupWaypoint;
         [SerializeField] private Transform _dropoffWaypoint;
         [SerializeField] private GameObject _carriedScrapVisual;
+        [SerializeField] private Transform _rotorPart;
 
         private bool _headingToDropoff = true;
         private float _pauseTimer;
@@ -42,9 +45,13 @@ namespace ScrapRecyclingFactoryTycoon.Workers
             if (!IsBotActive()) return;
             if (_pickupWaypoint == null || _dropoffWaypoint == null) return;
 
+            float dt = Time.deltaTime;
+            if (_rotorPart != null)
+                _rotorPart.Rotate(Vector3.up, 720f * dt, Space.Self);
+
             if (_pauseTimer > 0f)
             {
-                _pauseTimer -= Time.deltaTime;
+                _pauseTimer -= dt;
                 return;
             }
 
@@ -59,20 +66,19 @@ namespace ScrapRecyclingFactoryTycoon.Workers
             if (dir.sqrMagnitude > 0.001f)
             {
                 Quaternion look = Quaternion.LookRotation(dir.normalized, Vector3.up);
-                transform.rotation = Quaternion.Slerp(transform.rotation, look, Time.deltaTime * 10f);
+                transform.rotation = Quaternion.Slerp(transform.rotation, look, dt * 10f);
             }
 
-            flatCurr = Vector3.MoveTowards(flatCurr, targetPos, speed * Time.deltaTime);
-            float hover = Mathf.Sin(Time.time * 5.2f) * 0.06f;
+            flatCurr = Vector3.MoveTowards(flatCurr, targetPos, speed * dt);
+            float hover = Mathf.Sin(Time.time * 5.2f) * (_rotorPart != null ? 0.14f : 0.05f);
             transform.position = new Vector3(flatCurr.x, _baseY + hover, flatCurr.z);
 
             if ((flatCurr - targetPos).sqrMagnitude < 0.02f)
             {
                 if (_headingToDropoff)
                 {
-                    int batch = GetBatchSize();
-                    if (_conveyor != null)
-                        _conveyor.SpawnBurst(batch);
+                    if (_spawnsBeltScrap && _conveyor != null)
+                        _conveyor.SpawnBurst(GetBatchSize());
                     DeliveredBatches++;
                     SetCarrying(false);
                     _pauseTimer = 0.22f;
@@ -87,13 +93,18 @@ namespace ScrapRecyclingFactoryTycoon.Workers
             }
         }
 
-        private bool IsBotActive()
+        public bool IsBotActive()
         {
             var d = GameManager.Instance != null ? GameManager.Instance.Data : null;
-            if (d == null || !d.automationUnlocked || d.starterBuildStep < 2)
+            if (d == null || d.starterBuildStep < 2)
                 return false;
 
-            if (_activeByDefault) return true;
+            if (_workerId == "collector")
+            {
+                if (!d.automationUnlocked) return false;
+                if (_activeByDefault) return true;
+            }
+
             if (EconomyManager.Instance == null) return false;
             var entry = EconomyManager.Instance.GetWorkerEntry(_workerId);
             return entry != null && entry.unlocked;

@@ -74,7 +74,14 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 return;
 
             float boostMult = EconomyManager.Instance != null && EconomyManager.Instance.Is2xBoostActive ? 1.5f : 1f;
-            float speed = _baseSpeed * boostMult;
+            float loaderMult = 1f;
+            if (EconomyManager.Instance != null)
+            {
+                var loaderEntry = EconomyManager.Instance.GetWorkerEntry("loader");
+                if (loaderEntry != null && loaderEntry.unlocked)
+                    loaderMult += Mathf.Min(1.2f, Math.Max(1, loaderEntry.level) * 0.06f);
+            }
+            float speed = _baseSpeed * boostMult * loaderMult;
             float dt = Time.deltaTime;
 
             if (_beltSurfaceMaterial != null && (isAuto || _activeItems.Count > 0))

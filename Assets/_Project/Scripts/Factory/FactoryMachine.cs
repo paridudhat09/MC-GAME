@@ -226,9 +226,14 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             float boost = EconomyManager.Instance != null && EconomyManager.Instance.Is2xBoostActive ? 1.8f : 1f;
             if (EconomyManager.Instance == null) return boost;
 
+            float repairBonus = 1f;
+            var repairEntry = EconomyManager.Instance.GetWorkerEntry("repair");
+            if (repairEntry != null && repairEntry.unlocked)
+                repairBonus += Mathf.Min(1.2f, Mathf.Max(1, repairEntry.level) * 0.05f);
+
             var data = EconomyManager.Instance.GetMachineData(_machineId);
             int lvl = Mathf.Max(1, EconomyManager.Instance.GetMachineLevel(_machineId));
-            return (data != null ? data.GetSpeedAtLevel(lvl) : 1f) * boost;
+            return (data != null ? data.GetSpeedAtLevel(lvl) : 1f) * boost * repairBonus;
         }
 
         private string GetActiveVerb()

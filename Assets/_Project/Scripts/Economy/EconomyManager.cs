@@ -294,6 +294,9 @@ namespace ScrapRecyclingFactoryTycoon.Economy
                 entry.level++;
             }
 
+            if (workerId == "collector" && gm.Data.starterBuildStep >= 2 && !gm.Data.automationUnlocked)
+                gm.Data.automationUnlocked = true;
+
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlayCue("upgrade");
 

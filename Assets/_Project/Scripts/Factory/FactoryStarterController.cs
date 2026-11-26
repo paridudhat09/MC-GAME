@@ -53,6 +53,25 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             }
         }
 
+        private void OnEnable()
+        {
+            EventBus.OnWorkerUpgraded += OnWorkerUpgradedHandler;
+        }
+
+        private void OnDisable()
+        {
+            EventBus.OnWorkerUpgraded -= OnWorkerUpgradedHandler;
+        }
+
+        private void OnWorkerUpgradedHandler(string workerId, int _)
+        {
+            if (workerId == "collector")
+            {
+                ApplyProgressionState(true);
+                OnStarterProgressionChanged?.Invoke();
+            }
+        }
+
         private void Start()
         {
             ApplyProgressionState(false);
