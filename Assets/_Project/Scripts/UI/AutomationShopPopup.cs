@@ -83,7 +83,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
                 _buyAutoBotButton.interactable = !autoDone && stepReady && d.coins >= FactoryStarterController.AutomationBotCost;
 
             if (_buyAutoBotLabel != null)
-                _buyAutoBotLabel.text = autoDone ? "ACTIVE ✓" : (stepReady ? $"BUY\n${FactoryStarterController.AutomationBotCost:F0}" : "LOCKED");
+                _buyAutoBotLabel.text = autoDone ? "ACTIVE" : (stepReady ? $"BUY\n${FactoryStarterController.AutomationBotCost:F0}" : "LOCKED");
 
             if (_autoBotDescText != null)
                 _autoBotDescText.text = autoDone

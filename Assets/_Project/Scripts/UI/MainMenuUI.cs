@@ -107,6 +107,13 @@ namespace ScrapRecyclingFactoryTycoon.UI
             {
                 var d = GameManager.Instance.Data;
                 _playerStatsText.text = $"STAGE {d.currentStage}  |  ${NumberFormatter.Format(d.coins)}  |  {d.gems} GEMS";
+
+                if (_playButton != null)
+                {
+                    var playLbl = _playButton.GetComponentInChildren<TMP_Text>();
+                    if (playLbl != null)
+                        playLbl.text = (d.starterBuildStep > 0 || d.currentStage > 1 || d.automationUnlocked) ? "CONTINUE" : "PLAY";
+                }
             }
         }
 

@@ -48,12 +48,11 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private UnityEngine.UI.Button _shopTabButton;
         [SerializeField] private UnityEngine.UI.Button _cityTabButton;
 
-        [Header("Build Onboarding & Quick Reset")]
+        [Header("Build Onboarding")]
         [SerializeField] private GameObject _buildBannerContainer;
         [SerializeField] private TMP_Text _buildStepTitleText;
         [SerializeField] private UnityEngine.UI.Button _buildStepActionButton;
         [SerializeField] private TMP_Text _buildStepActionLabel;
-        [SerializeField] private UnityEngine.UI.Button _resetProgressButton;
 
         [Header("Feedback Toast & Scene Popups")]
         [SerializeField] private GameObject _toastContainer;
@@ -63,6 +62,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private AutomationShopPopup _shopPopup;
         [SerializeField] private MachinesPanel _machinesPanel;
         [SerializeField] private WorkersPanel _workersPanel;
+        [SerializeField] private OrdersPanel _ordersPanel;
         [SerializeField] private FactoryController _factoryController;
         [SerializeField] private FactoryStarterController _starterController;
 
@@ -88,14 +88,14 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
             if (_machinesTabButton != null) _machinesTabButton.onClick.AddListener(ToggleMachinesPanel);
             if (_workersTabButton != null) _workersTabButton.onClick.AddListener(ToggleWorkersPanel);
-            if (_ordersTabButton != null) _ordersTabButton.onClick.AddListener(() => HandleTabClick("Orders", "Buyer Orders panel comes in M7!"));
+            if (_ordersTabButton != null) _ordersTabButton.onClick.AddListener(ToggleOrdersPanel);
             if (_shopTabButton != null) _shopTabButton.onClick.AddListener(OpenShopPopup);
             if (_cityTabButton != null) _cityTabButton.onClick.AddListener(() => HandleTabClick("City", "City Map panel comes in M9!"));
 
             if (_machinesPanel != null) _machinesPanel.OnCloseRequested += CloseActiveDrawer;
             if (_workersPanel != null) _workersPanel.OnCloseRequested += CloseActiveDrawer;
+            if (_ordersPanel != null) _ordersPanel.OnCloseRequested += CloseActiveDrawer;
             if (_buildStepActionButton != null) _buildStepActionButton.onClick.AddListener(OnBuildActionClicked);
-            if (_resetProgressButton != null) _resetProgressButton.onClick.AddListener(OnResetProgressClicked);
         }
 
         private void OnEnable()
@@ -127,6 +127,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_shopPopup != null) _shopPopup.gameObject.SetActive(false);
             if (_machinesPanel != null) _machinesPanel.gameObject.SetActive(false);
             if (_workersPanel != null) _workersPanel.gameObject.SetActive(false);
+            if (_ordersPanel != null) _ordersPanel.gameObject.SetActive(false);
             if (_toastContainer != null) _toastContainer.SetActive(false);
 
             if (GameManager.Instance != null)
@@ -315,14 +316,6 @@ namespace ScrapRecyclingFactoryTycoon.UI
             }
         }
 
-        private void OnResetProgressClicked()
-        {
-            CloseActiveDrawer();
-            _starterController?.ResetProgressAndRestart();
-            RefreshAll();
-            ShowToast("Progress Reset — Scrap Truck Arriving!");
-        }
-
         private void ToggleMachinesPanel()
         {
             OnBottomTabSelected?.Invoke("Machines");
@@ -333,6 +326,12 @@ namespace ScrapRecyclingFactoryTycoon.UI
         {
             OnBottomTabSelected?.Invoke("Workers");
             ToggleDrawerPanel(_workersPanel);
+        }
+
+        private void ToggleOrdersPanel()
+        {
+            OnBottomTabSelected?.Invoke("Orders");
+            ToggleDrawerPanel(_ordersPanel);
         }
 
         private void ToggleDrawerPanel(ScreenBase panel)
