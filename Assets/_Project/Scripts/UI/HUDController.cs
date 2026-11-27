@@ -22,6 +22,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private TMP_Text _gemsText;
         [SerializeField] private UnityEngine.UI.Button _gemsPlusButton;
         [SerializeField] private TMP_Text _greenPointsText;
+        [SerializeField] private UnityEngine.UI.Button _greenPointsButton;
         [SerializeField] private UnityEngine.UI.Button _settingsButton;
 
         [Header("XP & Stage Progress Bar")]
@@ -60,6 +61,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private OfflineEarningsPopup _offlinePopup;
         [SerializeField] private SettingsPopup _settingsPopup;
         [SerializeField] private AutomationShopPopup _shopPopup;
+        [SerializeField] private RebirthPopup _rebirthPopup;
         [SerializeField] private MachinesPanel _machinesPanel;
         [SerializeField] private WorkersPanel _workersPanel;
         [SerializeField] private OrdersPanel _ordersPanel;
@@ -79,6 +81,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
             if (_coinsPlusButton != null) _coinsPlusButton.onClick.AddListener(() => ShowToast("Tap Truck or COLLECT to process extra scrap for Coins!"));
             if (_gemsPlusButton != null) _gemsPlusButton.onClick.AddListener(() => ShowToast("Earn Gems from Daily Login, Free Gift & Buyer Orders!"));
+            if (_greenPointsButton != null) _greenPointsButton.onClick.AddListener(OpenRebirthPopup);
             if (_settingsButton != null) _settingsButton.onClick.AddListener(OpenSettingsPopup);
             if (_nextStageButton != null) _nextStageButton.onClick.AddListener(OnNextStageClicked);
 
@@ -125,6 +128,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_offlinePopup != null) _offlinePopup.gameObject.SetActive(false);
             if (_settingsPopup != null) _settingsPopup.gameObject.SetActive(false);
             if (_shopPopup != null) _shopPopup.gameObject.SetActive(false);
+            if (_rebirthPopup != null) _rebirthPopup.gameObject.SetActive(false);
             if (_machinesPanel != null) _machinesPanel.gameObject.SetActive(false);
             if (_workersPanel != null) _workersPanel.gameObject.SetActive(false);
             if (_ordersPanel != null) _ordersPanel.gameObject.SetActive(false);
@@ -240,8 +244,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
             {
                 if (nextStage == null)
                 {
-                    _nextStageButton.interactable = false;
-                    _nextStageLabel.text = "MAX STAGE";
+                    _nextStageButton.interactable = true;
+                    _nextStageLabel.text = "ECO\nREBIRTH";
                 }
                 else if (d.starterBuildStep < 2)
                 {
@@ -403,6 +407,13 @@ namespace ScrapRecyclingFactoryTycoon.UI
         private void OnNextStageClicked()
         {
             if (EconomyManager.Instance == null) return;
+            int currentStage = GameManager.Instance != null && GameManager.Instance.Data != null ? GameManager.Instance.Data.currentStage : 1;
+            if (currentStage >= 10)
+            {
+                OpenRebirthPopup();
+                return;
+            }
+
             if (EconomyManager.Instance.TryUnlockNextStage())
             {
                 int stage = GameManager.Instance != null && GameManager.Instance.Data != null ? GameManager.Instance.Data.currentStage : 1;
@@ -412,6 +423,16 @@ namespace ScrapRecyclingFactoryTycoon.UI
             {
                 ShowToast("Need more Coins to unlock next Stage!");
             }
+        }
+
+        private void OpenRebirthPopup()
+        {
+            CloseActiveDrawer();
+            if (_rebirthPopup == null) return;
+            if (UIManager.Instance != null)
+                UIManager.Instance.PushPopup(_rebirthPopup);
+            else
+                _rebirthPopup.Show();
         }
 
         private void OnBoost2xClicked()
