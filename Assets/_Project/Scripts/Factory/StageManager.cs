@@ -15,17 +15,25 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         [SerializeField] private GameObject _stage1Group;
         [SerializeField] private GameObject _stage2Group;
         [SerializeField] private GameObject _stage3Group;
+        [SerializeField] private GameObject _stage4Group;
+        [SerializeField] private GameObject _stage5Group;
+        [SerializeField] private GameObject _stage6Group;
+        [SerializeField] private GameObject _stage7Group;
+        [SerializeField] private GameObject _stage8Group;
+        [SerializeField] private GameObject _stage10Group;
 
         private Coroutine _transitionRoutine;
 
         private void OnEnable()
         {
             EventBus.OnStageUnlocked += OnStageUnlockedHandler;
+            EventBus.OnRebirth += OnRebirthHandler;
         }
 
         private void OnDisable()
         {
             EventBus.OnStageUnlocked -= OnStageUnlockedHandler;
+            EventBus.OnRebirth -= OnRebirthHandler;
         }
 
         private void Start()
@@ -39,23 +47,46 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 ? GameManager.Instance.Data.currentStage
                 : 1;
 
-            if (_stage1Group != null) _stage1Group.SetActive(true);
-            if (_stage2Group != null) _stage2Group.SetActive(stage >= 2);
-            if (_stage3Group != null) _stage3Group.SetActive(stage >= 3);
-
-            SyncGroupMachines(_stage1Group);
-            if (stage >= 2) SyncGroupMachines(_stage2Group);
-            if (stage >= 3) SyncGroupMachines(_stage3Group);
+            SetGroupState(_stage1Group, true);
+            SetGroupState(_stage2Group, stage >= 2);
+            SetGroupState(_stage3Group, stage >= 3);
+            SetGroupState(_stage4Group, stage >= 4);
+            SetGroupState(_stage5Group, stage >= 5);
+            SetGroupState(_stage6Group, stage >= 6);
+            SetGroupState(_stage7Group, stage >= 7);
+            SetGroupState(_stage8Group, stage >= 8);
+            SetGroupState(_stage10Group, stage >= 10);
 
             if (animateNewStage)
             {
-                GameObject newest = stage == 2 ? _stage2Group : (stage >= 3 ? _stage3Group : null);
+                GameObject newest = stage switch
+                {
+                    2 => _stage2Group,
+                    3 => _stage3Group,
+                    4 => _stage4Group,
+                    5 => _stage5Group,
+                    6 => _stage6Group,
+                    7 => _stage7Group,
+                    8 => _stage8Group,
+                    9 => _stage8Group,
+                    >= 10 => _stage10Group,
+                    _ => null
+                };
                 if (newest != null)
                 {
                     if (_transitionRoutine != null) StopCoroutine(_transitionRoutine);
                     _transitionRoutine = StartCoroutine(PopStageGroup(newest.transform));
                 }
             }
+        }
+
+        private void OnRebirthHandler(int _, int __) => RefreshStageVisuals(false);
+
+        private static void SetGroupState(GameObject group, bool active)
+        {
+            if (group == null) return;
+            group.SetActive(active);
+            if (active) SyncGroupMachines(group);
         }
 
         public bool TryUnlockNextStage()

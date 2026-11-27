@@ -400,6 +400,46 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             return gm.Data.currentStage >= minStage && PreviewRebirthGreenPoints() >= 1;
         }
 
+        /// <summary>
+        /// Executes Eco Rebirth: grants Green Points for permanent income multiplier boost,
+        /// preserves Gems, Settings & All-Time Stats, and restarts run at Stage 1 cleanly.
+        /// </summary>
+        public bool TryPerformRebirth()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.Data == null || !CanRebirth())
+                return false;
+
+            int gainedGp = PreviewRebirthGreenPoints();
+            int newTotalGp = gm.Data.greenPoints + gainedGp;
+            int newRebirthCount = gm.Data.rebirthCount + 1;
+            int keepGems = gm.Data.gems;
+            double keepAllTimeCoins = gm.Data.lifetimeCoinsAllTime;
+            int keepOrders = gm.Data.totalOrdersCompleted;
+
+            gm.ResetAllSaveData(true);
+
+            gm.Data.greenPoints = newTotalGp;
+            gm.Data.rebirthCount = newRebirthCount;
+            gm.Data.gems = keepGems;
+            gm.Data.lifetimeCoinsAllTime = keepAllTimeCoins;
+            gm.Data.totalOrdersCompleted = keepOrders;
+            gm.Data.coins = 500.0; // Generous Rebirth kick-start coins
+            gm.Data.lifetimeCoinsThisRun = 500.0;
+
+            RebuildSaveCaches();
+            MarkRatesDirtyAndNotify();
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayCue("stage_unlock");
+
+            EventBus.RaiseGreenPointsChanged(newTotalGp);
+            EventBus.RaiseStageUnlocked(gm.Data.currentStage);
+            EventBus.RaiseRebirth(gainedGp, newTotalGp);
+            gm.SaveNow();
+            return true;
+        }
+
         public double GetXpRequiredForLevel(int level)
         {
             double baseXp = _config != null ? _config.baseXpPerLevel : 100.0;

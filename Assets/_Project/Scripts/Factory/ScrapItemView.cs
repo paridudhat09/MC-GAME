@@ -7,7 +7,9 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         Raw = 0,
         Sorted = 1,
         Shredded = 2,
-        Washed = 3
+        Washed = 3,
+        Melted = 4,
+        Packed = 5
     }
 
     /// <summary>
@@ -22,6 +24,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         private GameObject _sortedVisual;
         private GameObject _shreddedVisual;
         private GameObject _washedVisual;
+        private GameObject _meltedVisual;
+        private GameObject _packedVisual;
 
         private int _waypointIndex;
         private ScrapProcessStage _stage;
@@ -107,6 +111,23 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             AddPart(_washedVisual.transform, PrimitiveType.Cube, new Vector3(-0.08f, 0.08f, 0f), new Vector3(0.13f, 0.11f, 0.30f), Quaternion.identity, metal);
             AddPart(_washedVisual.transform, PrimitiveType.Cube, new Vector3(0.08f, 0.08f, 0f), new Vector3(0.13f, 0.11f, 0.30f), Quaternion.identity, metal);
             AddPart(_washedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.19f, 0f), new Vector3(0.14f, 0.10f, 0.30f), Quaternion.identity, eco);
+
+            // 5. Melted glowing gold-emerald pure ingots (Melter output)
+            _meltedVisual = new GameObject("MeltedBars");
+            _meltedVisual.transform.SetParent(transform, false);
+            var bar1 = AddPart(_meltedVisual.transform, PrimitiveType.Cube, new Vector3(-0.08f, 0.09f, 0f), new Vector3(0.14f, 0.12f, 0.32f), Quaternion.identity, tintBase);
+            var bar2 = AddPart(_meltedVisual.transform, PrimitiveType.Cube, new Vector3(0.08f, 0.09f, 0f), new Vector3(0.14f, 0.12f, 0.32f), Quaternion.identity, tintBase);
+            var barTop = AddPart(_meltedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.21f, 0f), new Vector3(0.15f, 0.11f, 0.32f), Quaternion.identity, metal);
+            TintRenderer(bar1, new Color(0.98f, 0.78f, 0.20f));
+            TintRenderer(bar2, new Color(0.98f, 0.78f, 0.20f));
+            TintRenderer(barTop, new Color(0.24f, 0.92f, 0.56f));
+
+            // 6. Packed high-value sealed shipping crate (Packer output)
+            _packedVisual = new GameObject("PackedShippingCrate");
+            _packedVisual.transform.SetParent(transform, false);
+            AddPart(_packedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.15f, 0f), new Vector3(0.34f, 0.28f, 0.34f), Quaternion.identity, wood);
+            var seal = AddPart(_packedVisual.transform, PrimitiveType.Cube, new Vector3(0f, 0.16f, 0f), new Vector3(0.36f, 0.08f, 0.36f), Quaternion.identity, eco);
+            TintRenderer(seal, new Color(0.18f, 0.85f, 0.48f));
         }
 
         public void ResetForSpawn(int variantSeed)
@@ -140,6 +161,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             if (_sortedVisual != null) _sortedVisual.SetActive(stage == ScrapProcessStage.Sorted);
             if (_shreddedVisual != null) _shreddedVisual.SetActive(stage == ScrapProcessStage.Shredded);
             if (_washedVisual != null) _washedVisual.SetActive(stage == ScrapProcessStage.Washed);
+            if (_meltedVisual != null) _meltedVisual.SetActive(stage == ScrapProcessStage.Melted);
+            if (_packedVisual != null) _packedVisual.SetActive(stage == ScrapProcessStage.Packed);
         }
 
         private void TintRenderer(Renderer ren, Color col)

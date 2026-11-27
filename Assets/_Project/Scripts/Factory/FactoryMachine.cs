@@ -242,6 +242,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             {
                 "shredder" => "SHREDDING",
                 "washer" => "WASHING",
+                "melter" => "SMELTING",
+                "packer" => "PACKING",
                 _ => "SORTING"
             };
         }
@@ -252,6 +254,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             {
                 "shredder" => "SHREDDER",
                 "washer" => "WASHER",
+                "melter" => "MELTER",
+                "packer" => "PACKER",
                 _ => "2. SORT"
             };
         }
