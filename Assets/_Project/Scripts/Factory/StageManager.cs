@@ -6,8 +6,9 @@ using ScrapRecyclingFactoryTycoon.Economy;
 namespace ScrapRecyclingFactoryTycoon.Factory
 {
     /// <summary>
-    /// Reveals modular 3D factory stage groups (Stage 1 Small Yard, Stage 2 Shredder Workshop,
-    /// Stage 3 Sunny Conveyor Hall + Washer) and plays unlock transition animations.
+    /// Reveals modular 3D factory stage groups, physically expands factory floor wings,
+    /// east hall boundary & conveyor extension legs as stages progress, and ensures
+    /// purchased machines activate immediately without auto-unlocking on stage advance.
     /// </summary>
     public class StageManager : MonoBehaviour
     {
@@ -22,18 +23,38 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         [SerializeField] private GameObject _stage8Group;
         [SerializeField] private GameObject _stage10Group;
 
+        [Header("Expanding Factory Wings & Conveyor Relocation")]
+        [SerializeField] private GameObject _stage3EastWing;
+        [SerializeField] private GameObject _stage4EastWing;
+        [SerializeField] private GameObject _stage6EastWing;
+        [SerializeField] private GameObject _beltLeg3Stage3;
+        [SerializeField] private GameObject _beltLeg3Stage4;
+        [SerializeField] private GameObject _beltLeg3Stage6;
+        [SerializeField] private Transform _eastPerimeterShiftRoot;
+        [SerializeField] private Transform _eastHallShiftRoot;
+        [SerializeField] private Transform _outboundSellBin;
+        [SerializeField] private Transform _sellBadgeSign;
+        [SerializeField] private Transform _wpWasher;
+        [SerializeField] private Transform _wpMelter;
+        [SerializeField] private Transform _wpPacker;
+        [SerializeField] private Transform _wpSell;
+
         private Coroutine _transitionRoutine;
 
         private void OnEnable()
         {
             EventBus.OnStageUnlocked += OnStageUnlockedHandler;
+            EventBus.OnMachineUpgraded += OnMachineUpgradedHandler;
             EventBus.OnRebirth += OnRebirthHandler;
+            FactoryStarterController.OnStarterProgressionChanged += OnProgressionChangedHandler;
         }
 
         private void OnDisable()
         {
             EventBus.OnStageUnlocked -= OnStageUnlockedHandler;
+            EventBus.OnMachineUpgraded -= OnMachineUpgradedHandler;
             EventBus.OnRebirth -= OnRebirthHandler;
+            FactoryStarterController.OnStarterProgressionChanged -= OnProgressionChangedHandler;
         }
 
         private void Start()
@@ -56,6 +77,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             SetGroupState(_stage7Group, stage >= 7);
             SetGroupState(_stage8Group, stage >= 8);
             SetGroupState(_stage10Group, stage >= 10);
+
+            ApplyFactorySpaceExpansion(stage);
 
             if (animateNewStage)
             {
@@ -80,7 +103,63 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             }
         }
 
+        /// <summary>
+        /// Refreshes active/locked state of all FactoryMachines across stage groups,
+        /// including currently deactivated machines waiting for player purchase.
+        /// </summary>
+        public void SyncAllStageMachines()
+        {
+            SyncGroupMachines(_stage1Group);
+            SyncGroupMachines(_stage2Group);
+            SyncGroupMachines(_stage3Group);
+            SyncGroupMachines(_stage4Group);
+            SyncGroupMachines(_stage5Group);
+            SyncGroupMachines(_stage6Group);
+            SyncGroupMachines(_stage7Group);
+            SyncGroupMachines(_stage8Group);
+            SyncGroupMachines(_stage10Group);
+        }
+
+        private void ApplyFactorySpaceExpansion(int stage)
+        {
+            if (_stage3EastWing != null) _stage3EastWing.SetActive(stage >= 3);
+            if (_stage4EastWing != null) _stage4EastWing.SetActive(stage >= 4);
+            if (_stage6EastWing != null) _stage6EastWing.SetActive(stage >= 6);
+
+            if (_beltLeg3Stage3 != null) _beltLeg3Stage3.SetActive(stage >= 3);
+            if (_beltLeg3Stage4 != null) _beltLeg3Stage4.SetActive(stage >= 4);
+            if (_beltLeg3Stage6 != null) _beltLeg3Stage6.SetActive(stage >= 6);
+
+            // Shift outer East rim/lawn/trees & Stage 3 East glass wall outward smoothly per expansion wing
+            float eastShiftX = stage >= 6 ? 10.0f : (stage >= 4 ? 6.4f : (stage >= 3 ? 3.0f : 0f));
+            if (_eastPerimeterShiftRoot != null)
+                _eastPerimeterShiftRoot.localPosition = new Vector3(eastShiftX, 0f, 0f);
+            if (_eastHallShiftRoot != null)
+                _eastHallShiftRoot.localPosition = new Vector3(eastShiftX, 0f, 0f);
+
+            // Expand Sell Dock & orthogonal Leg-3 waypoints (Z = 2.60) cleanly with wide 3.45m machine gaps
+            float sellWpX = stage >= 6 ? 15.20f : (stage >= 4 ? 11.80f : (stage >= 3 ? 8.40f : 5.40f));
+            float sellBinX = sellWpX + 0.45f;
+
+            if (_outboundSellBin != null)
+                _outboundSellBin.position = new Vector3(sellBinX, 0f, 2.6f);
+            if (_sellBadgeSign != null)
+                _sellBadgeSign.position = new Vector3(sellBinX - 0.15f, 2.35f, 3.35f);
+            if (_wpSell != null)
+                _wpSell.position = new Vector3(sellWpX, 0.48f, 2.6f);
+
+            // Clamp un-expanded waypoints at current sell point so items never overshoot past active belt
+            if (_wpWasher != null)
+                _wpWasher.position = new Vector3(stage >= 3 ? 4.70f : sellWpX, 0.48f, 2.6f);
+            if (_wpMelter != null)
+                _wpMelter.position = new Vector3(stage >= 4 ? 8.15f : sellWpX, 0.48f, 2.6f);
+            if (_wpPacker != null)
+                _wpPacker.position = new Vector3(stage >= 6 ? 11.60f : sellWpX, 0.48f, 2.6f);
+        }
+
         private void OnRebirthHandler(int _, int __) => RefreshStageVisuals(false);
+        private void OnMachineUpgradedHandler(string _, int __) => SyncAllStageMachines();
+        private void OnProgressionChangedHandler() => SyncAllStageMachines();
 
         private static void SetGroupState(GameObject group, bool active)
         {
@@ -108,20 +187,21 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             }
         }
 
-        private IEnumerator PopStageGroup(Transform target)
+        private static IEnumerator PopStageGroup(Transform groupRoot)
         {
-            float t = 0f;
+            if (groupRoot == null) yield break;
+            Vector3 targetScale = Vector3.one;
+            float elapsed = 0f;
             const float dur = 0.35f;
-            while (t < dur)
+            while (elapsed < dur)
             {
-                t += Time.unscaledDeltaTime;
-                float n = Mathf.Clamp01(t / dur);
-                float ease = 1f + Mathf.Sin(n * Mathf.PI) * 0.08f;
-                target.localScale = Vector3.one * ease;
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / dur);
+                float bounce = Mathf.Sin(t * Mathf.PI) * 0.06f;
+                groupRoot.localScale = targetScale * (0.94f + 0.06f * t + bounce);
                 yield return null;
             }
-            target.localScale = Vector3.one;
-            _transitionRoutine = null;
+            groupRoot.localScale = targetScale;
         }
     }
 }
