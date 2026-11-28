@@ -12,7 +12,7 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static GameManager Instance { get; private set; }
 
         [Header("Persistence")]
-        [SerializeField] private float _autoSaveIntervalSeconds = 5f;
+        [SerializeField] private float _autoSaveIntervalSeconds = 1.5f;
 
         /// <summary>
         /// Active save state loaded via SaveSystem.
@@ -25,6 +25,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public GameState CurrentState { get; private set; } = GameState.Boot;
 
         private float _autoSaveTimer;
+        private bool _hasPendingSave;
+        private float _pendingSaveDelay;
 
         private void Awake()
         {
@@ -42,7 +44,19 @@ namespace ScrapRecyclingFactoryTycoon.Core
 
         private void Update()
         {
-            _autoSaveTimer += Time.unscaledDeltaTime;
+            float dt = Time.unscaledDeltaTime;
+            _autoSaveTimer += dt;
+            if (_hasPendingSave)
+            {
+                _pendingSaveDelay -= dt;
+                if (_pendingSaveDelay <= 0f)
+                {
+                    _autoSaveTimer = 0f;
+                    SaveNow();
+                    return;
+                }
+            }
+
             if (_autoSaveTimer >= _autoSaveIntervalSeconds)
             {
                 _autoSaveTimer = 0f;
@@ -53,6 +67,11 @@ namespace ScrapRecyclingFactoryTycoon.Core
         private void OnApplicationPause(bool pauseStatus)
         {
             if (pauseStatus) SaveNow();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) SaveNow();
         }
 
         private void OnApplicationQuit()
@@ -77,7 +96,7 @@ namespace ScrapRecyclingFactoryTycoon.Core
         }
 
         /// <summary>
-        /// Adds coins to the player's run and lifetime balances.
+        /// Adds coins to the player's run and lifetime balances and queues fast auto-save.
         /// </summary>
         public void AddCoins(double amount)
         {
@@ -86,16 +105,18 @@ namespace ScrapRecyclingFactoryTycoon.Core
             Data.lifetimeCoinsThisRun += amount;
             Data.lifetimeCoinsAllTime += amount;
             EventBus.RaiseCoinsChanged(Data.coins, amount);
+            MarkSaveDirty();
         }
 
         /// <summary>
-        /// Attempts to deduct coins; returns false if balance is insufficient.
+        /// Attempts to deduct coins; persists immediately on success.
         /// </summary>
         public bool TrySpendCoins(double cost)
         {
             if (cost < 0 || Data == null || Data.coins < cost) return false;
             Data.coins -= cost;
             EventBus.RaiseCoinsChanged(Data.coins, -cost);
+            SaveNow();
             return true;
         }
 
@@ -145,10 +166,24 @@ namespace ScrapRecyclingFactoryTycoon.Core
         }
 
         /// <summary>
+        /// Schedules a debounced background save within ~0.6s so frequent idle ticks persist safely.
+        /// </summary>
+        public void MarkSaveDirty()
+        {
+            if (!_hasPendingSave)
+            {
+                _hasPendingSave = true;
+                _pendingSaveDelay = 0.6f;
+            }
+        }
+
+        /// <summary>
         /// Writes SaveData immediately through SaveSystem.
         /// </summary>
         public void SaveNow()
         {
+            _hasPendingSave = false;
+            _autoSaveTimer = 0f;
             if (Data != null) SaveSystem.Save(Data);
         }
 

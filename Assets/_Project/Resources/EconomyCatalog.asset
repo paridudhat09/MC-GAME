@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc3c61e2bccff00429e7f9d4f2bc404f, type: 3}
+  m_Name: EconomyCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.Economy.EconomyCatalogSO
+  config: {fileID: 11400000, guid: 5900e5f9ce6611c43aa71b0ab872e159, type: 2}
+  machines:
+  - {fileID: 11400000, guid: 6a42c83844fa8bf4f918aea6a217ae0a, type: 2}
+  - {fileID: 11400000, guid: c5f6b7ff68e14744c894cc8a12caa3f7, type: 2}
+  - {fileID: 11400000, guid: cf257404365b9794c9f18fe5bae8ef96, type: 2}
+  - {fileID: 11400000, guid: cbfe9307277a4574fbd4df1c14e00a1a, type: 2}
+  - {fileID: 11400000, guid: e6c295c41aa507f42a86d1f9375a6814, type: 2}
+  workers:
+  - {fileID: 11400000, guid: 40e180d91a980324fb2c9f6440ee83c1, type: 2}
+  - {fileID: 11400000, guid: 731b2b592da185e42ad7ac8f2ff669fe, type: 2}
+  - {fileID: 11400000, guid: b9609afd5c5784c4a8e529fad9e9e0e4, type: 2}
+  - {fileID: 11400000, guid: 321ae8011cc827649a26661365513e52, type: 2}
+  stages:
+  - {fileID: 11400000, guid: 5fa8c7f26ce606f468eadb65078738ce, type: 2}
+  - {fileID: 11400000, guid: 59912af8281e4df499d84408f20f3bfd, type: 2}
+  - {fileID: 11400000, guid: ab2a768987f58064289fead2f80fe168, type: 2}
+  - {fileID: 11400000, guid: b5ca8b35192601c4d83e9da68eb1f512, type: 2}
+  - {fileID: 11400000, guid: 070e3064400722948a374cdf9356ceb0, type: 2}
+  - {fileID: 11400000, guid: 56ee6ae7718e54047ab9b0ed073650c2, type: 2}
+  - {fileID: 11400000, guid: 253a4eb73e483e34bba7dadced5c136b, type: 2}
+  - {fileID: 11400000, guid: b098e700b34b12a4aa6a771a2c6cfd2d, type: 2}
+  - {fileID: 11400000, guid: 92f01e9f3dce07244888f64ec0c74f91, type: 2}
+  - {fileID: 11400000, guid: 005a5223c75c34749b530298b257e0c6, type: 2}

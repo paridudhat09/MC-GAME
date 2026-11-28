@@ -214,6 +214,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
                 if (o == null || o.deliveredUnits >= o.requiredUnits) continue;
                 o.deliveredUnits = Mathf.Min(o.requiredUnits, o.deliveredUnits + units);
             }
+            GameManager.Instance?.MarkSaveDirty();
         }
 
         private BuyerOrderEntry CreateOrderForStage(int stage)
