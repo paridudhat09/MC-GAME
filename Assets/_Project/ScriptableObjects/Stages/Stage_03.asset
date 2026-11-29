@@ -20,6 +20,6 @@ MonoBehaviour:
   rebirthStageBonus: 1.25
   maxActiveBots: 4
   panMin: {x: -8, y: -8}
-  panMax: {x: 11, y: 10}
+  panMax: {x: 14, y: 11}
   minOrthoZoom: 5
-  maxOrthoZoom: 15
+  maxOrthoZoom: 16
