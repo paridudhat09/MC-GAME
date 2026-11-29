@@ -247,11 +247,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cf257404365b9794c9f18fe5bae8ef96, type: 2}
   - {fileID: 11400000, guid: cbfe9307277a4574fbd4df1c14e00a1a, type: 2}
   - {fileID: 11400000, guid: e6c295c41aa507f42a86d1f9375a6814, type: 2}
+  - {fileID: 11400000, guid: 11f77780319b1f841b9993ec59dec6da, type: 2}
   _workers:
   - {fileID: 11400000, guid: 40e180d91a980324fb2c9f6440ee83c1, type: 2}
   - {fileID: 11400000, guid: 731b2b592da185e42ad7ac8f2ff669fe, type: 2}
   - {fileID: 11400000, guid: b9609afd5c5784c4a8e529fad9e9e0e4, type: 2}
   - {fileID: 11400000, guid: 321ae8011cc827649a26661365513e52, type: 2}
+  - {fileID: 11400000, guid: da0278018de78de46aafabda470db455, type: 2}
   _stages:
   - {fileID: 11400000, guid: 5fa8c7f26ce606f468eadb65078738ce, type: 2}
   - {fileID: 11400000, guid: 59912af8281e4df499d84408f20f3bfd, type: 2}
@@ -365,7 +367,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -845,7 +847,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4293978338
   m_fontColor: {r: 0.8862745, g: 0.9098039, b: 0.9411765, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -858,7 +860,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1275,7 +1277,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -1403,7 +1405,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2

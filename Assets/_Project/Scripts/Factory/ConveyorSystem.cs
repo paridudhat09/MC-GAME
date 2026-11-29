@@ -41,6 +41,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         private int _spawnCounter;
         private float _beltUvOffset;
         private float _sellBounceTimer;
+        private ExportPackerStation _exportPacker;
 
         // Timed Sell Dock Queue
         private int _sellQueuedCount;
@@ -59,6 +60,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             _pool = new ObjectPool<ScrapItemView>(CreatePooledScrap, transform, _prewarmPoolSize);
             if (_sellBadge != null)
                 _sellBadge.SetClickHandler(TriggerManualSellCycle);
+            if (_sellDropPoint != null)
+                _exportPacker = _sellDropPoint.GetComponent<ExportPackerStation>();
         }
 
         private void Update()
@@ -95,10 +98,13 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             if (_sellDropPoint != null && _sellBounceTimer > 0f)
             {
                 _sellBounceTimer -= dt;
-                float s = 1f + Mathf.Sin(Mathf.Max(0f, _sellBounceTimer) * 20f) * 0.08f;
-                _sellDropPoint.localScale = new Vector3(s, s, s);
-                if (_sellBounceTimer <= 0f)
-                    _sellDropPoint.localScale = Vector3.one;
+                if (_exportPacker == null)
+                {
+                    float s = 1f + Mathf.Sin(Mathf.Max(0f, _sellBounceTimer) * 20f) * 0.08f;
+                    _sellDropPoint.localScale = new Vector3(s, s, s);
+                    if (_sellBounceTimer <= 0f)
+                        _sellDropPoint.localScale = Vector3.one;
+                }
             }
 
             if (isAuto)
@@ -288,7 +294,9 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             _activeItems.RemoveAt(activeIndex);
 
             double rate = EconomyManager.Instance != null ? EconomyManager.Instance.TotalIncomePerSec : 4.0;
-            double packetCoins = Math.Max(1.0, Math.Round(rate * 0.55 * item.ValueMultiplier));
+            int dockLvl = EconomyManager.Instance != null ? EconomyManager.Instance.GetMachineLevel("dock_packer") : 0;
+            double dockBonus = 1.0 + dockLvl * 0.05;
+            double packetCoins = Math.Max(1.0, Math.Round(rate * 0.55 * item.ValueMultiplier * dockBonus));
 
             _sellQueuedCount++;
             _sellQueuedCoins += packetCoins;
@@ -304,7 +312,15 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
         private void UpdateSellDock(float dt, bool isAuto)
         {
-            if (isAuto && _sellQueuedCount > 0 && !_sellCycleRunning)
+            bool hasPackerWorker = false;
+            if (EconomyManager.Instance != null)
+            {
+                var pEntry = EconomyManager.Instance.GetWorkerEntry("packer_bot");
+                hasPackerWorker = pEntry != null && pEntry.unlocked;
+            }
+            bool autoPack = isAuto || hasPackerWorker;
+
+            if (autoPack && _sellQueuedCount > 0 && !_sellCycleRunning)
             {
                 _sellCycleRunning = true;
                 _sellTimer = 0f;
@@ -320,14 +336,14 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 }
             }
 
-            UpdateSellBadge(isAuto);
+            UpdateSellBadge(autoPack);
         }
 
         private void CompleteSellBatch()
         {
             double payout = Math.Max(1.0, Math.Round(_sellQueuedCoins));
             Vector3 popupPos = _sellDropPoint != null
-                ? _sellDropPoint.position + Vector3.up * 2.25f
+                ? _sellDropPoint.position + Vector3.up * 2.45f
                 : transform.position + Vector3.up * 1.8f;
 
             if (_sellQueuedCount > 0)
@@ -352,6 +368,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             _sellTimer = 0f;
             _sellCycleRunning = false;
             _sellBounceTimer = 0.24f;
+            if (_exportPacker != null)
+                _exportPacker.TriggerPackBounce();
         }
 
         private float GetEffectiveSellDuration()
@@ -359,31 +377,44 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             float mult = 1f;
             if (EconomyManager.Instance != null)
             {
+                var dockData = EconomyManager.Instance.GetMachineData("dock_packer");
+                int dockLvl = EconomyManager.Instance.GetMachineLevel("dock_packer");
+                if (dockData != null && dockLvl > 0)
+                    mult *= dockData.GetSpeedAtLevel(dockLvl);
+
+                var packerWorker = EconomyManager.Instance.GetWorkerData("packer_bot");
+                var pEntry = EconomyManager.Instance.GetWorkerEntry("packer_bot");
+                if (packerWorker != null && pEntry != null && pEntry.unlocked)
+                    mult *= Mathf.Max(1.1f, packerWorker.GetSpeed(Mathf.Max(1, pEntry.level)) * 0.48f);
+
                 var seller = EconomyManager.Instance.GetWorkerData("seller");
                 var entry = EconomyManager.Instance.GetWorkerEntry("seller");
                 if (seller != null && entry != null && entry.unlocked)
-                    mult = Mathf.Max(1f, seller.GetSpeed(Mathf.Max(1, entry.level)) * 0.5f);
+                    mult *= Mathf.Max(1.1f, seller.GetSpeed(Mathf.Max(1, entry.level)) * 0.5f);
+
                 if (EconomyManager.Instance.Is2xBoostActive) mult *= 1.6f;
             }
-            return Mathf.Clamp(_baseSellDuration / mult, 0.28f, _baseSellDuration);
+            return Mathf.Clamp(_baseSellDuration / mult, 0.22f, _baseSellDuration);
         }
 
-        private void UpdateSellBadge(bool isAuto)
+        private void UpdateSellBadge(bool autoPack)
         {
             if (_sellBadge == null) return;
+            int dockLvl = EconomyManager.Instance != null ? EconomyManager.Instance.GetMachineLevel("dock_packer") : 0;
 
             if (_sellCycleRunning && _sellDurationCurrent > 0.01f)
             {
                 float ratio = Mathf.Clamp01(_sellTimer / _sellDurationCurrent);
                 _sellBadge.SetDisplay($"PACKING ({_sellQueuedCount})", ratio, true, new Color(0.22f, 0.90f, 0.46f));
             }
-            else if (_sellQueuedCount > 0 && !isAuto)
+            else if (_sellQueuedCount > 0 && !autoPack)
             {
-                _sellBadge.SetDisplay($"3. SELL +$ (x{_sellQueuedCount})", 1f, true, new Color(1f, 0.80f, 0.18f));
+                _sellBadge.SetDisplay($"3. PACK & SELL (x{_sellQueuedCount})", 1f, true, new Color(1f, 0.80f, 0.18f));
             }
             else
             {
-                _sellBadge.SetDisplay("3. SELL +$", 0f, false, Color.white);
+                string readyTxt = dockLvl > 0 ? $"PACKER LV.{dockLvl}" : "3. PACK & SELL";
+                _sellBadge.SetDisplay(readyTxt, 0f, false, Color.white);
             }
         }
 

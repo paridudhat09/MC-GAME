@@ -68,7 +68,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             int level = unlocked ? Mathf.Max(1, entry.level) : 0;
 
             bool stageUnlocked = d.currentStage >= _data.unlockStage;
-            bool starterReady = _data.workerId != "collector" || d.starterBuildStep >= 2;
+            bool starterReady = (_data.workerId != "collector" && _data.workerId != "packer_bot") || d.starterBuildStep >= 2;
             bool isMax = unlocked && level >= _data.maxLevel;
 
             if (_iconImage != null)

@@ -70,7 +70,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
             float mMult = eco.Config != null ? eco.Config.milestoneMultiplier : 2.0f;
 
             bool stageUnlocked = d.currentStage >= _data.unlockStage;
-            bool starterReady = _data.machineId != "sorter" || d.starterBuildStep >= 2;
+            bool starterReady = (_data.machineId != "sorter" || d.starterBuildStep >= 2)
+                && (_data.machineId != "dock_packer" || d.starterBuildStep >= 1);
             bool isMax = level >= _data.maxLevel;
 
             if (_iconImage != null)

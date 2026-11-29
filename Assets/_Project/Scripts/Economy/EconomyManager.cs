@@ -86,9 +86,23 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
+            SyncMissingFromCatalogResource();
             BuildLookupTables();
             RebuildSaveCaches();
             RecalculateRates();
+        }
+
+        private void SyncMissingFromCatalogResource()
+        {
+            var cat = Resources.Load<EconomyCatalogSO>("EconomyCatalog");
+            if (cat == null) return;
+            if (_config == null && cat.config != null) _config = cat.config;
+            if (cat.machines != null && _machines.Count < cat.machines.Count)
+                _machines = new List<MachineDataSO>(cat.machines);
+            if (cat.workers != null && _workers.Count < cat.workers.Count)
+                _workers = new List<WorkerDataSO>(cat.workers);
+            if (cat.stages != null && _stages.Count < cat.stages.Count)
+                _stages = new List<StageDataSO>(cat.stages);
         }
 
         private void OnEnable()
@@ -239,6 +253,10 @@ namespace ScrapRecyclingFactoryTycoon.Economy
                 return false;
 
             if (gm.Data.currentStage < data.unlockStage)
+                return false;
+            if (machineId == "sorter" && gm.Data.starterBuildStep < 2)
+                return false;
+            if (machineId == "dock_packer" && gm.Data.starterBuildStep < 1)
                 return false;
 
             var entry = GetOrCreateMachineEntry(machineId);

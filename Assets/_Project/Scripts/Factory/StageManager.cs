@@ -7,8 +7,9 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 {
     /// <summary>
     /// Reveals modular 3D factory stage groups, physically expands factory floor wings,
-    /// east hall boundary & conveyor extension legs as stages progress, and ensures
-    /// purchased machines activate immediately without auto-unlocking on stage advance.
+    /// east hall boundary & conveyor extension legs as stages progress, keeps the Export
+    /// Packing Station + Packer Bot anchor aligned cleanly, and ensures purchased machines
+    /// activate immediately without auto-unlocking on stage advance.
     /// </summary>
     public class StageManager : MonoBehaviour
     {
@@ -33,6 +34,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         [SerializeField] private Transform _eastPerimeterShiftRoot;
         [SerializeField] private Transform _eastHallShiftRoot;
         [SerializeField] private Transform _outboundSellBin;
+        [SerializeField] private Transform _packingWorkerAnchor;
         [SerializeField] private Transform _sellBadgeSign;
         [SerializeField] private Transform _wpWasher;
         [SerializeField] private Transform _wpMelter;
@@ -103,10 +105,6 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             }
         }
 
-        /// <summary>
-        /// Refreshes active/locked state of all FactoryMachines across stage groups,
-        /// including currently deactivated machines waiting for player purchase.
-        /// </summary>
         public void SyncAllStageMachines()
         {
             SyncGroupMachines(_stage1Group);
@@ -130,31 +128,32 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             if (_beltLeg3Stage4 != null) _beltLeg3Stage4.SetActive(stage >= 4);
             if (_beltLeg3Stage6 != null) _beltLeg3Stage6.SetActive(stage >= 6);
 
-            // Shift outer East rim/lawn/trees & Stage 3 East glass wall outward smoothly per expansion wing
-            float eastShiftX = stage >= 6 ? 10.0f : (stage >= 4 ? 6.4f : (stage >= 3 ? 3.0f : 0f));
+            // Shift outer East rim/lawn/trees & Stage 3 East glass wall outward cleanly with >= 1.25m walk space behind Sell Dock
+            float eastShiftX = stage >= 6 ? 13.0f : (stage >= 4 ? 8.4f : (stage >= 3 ? 4.0f : 0f));
             if (_eastPerimeterShiftRoot != null)
                 _eastPerimeterShiftRoot.localPosition = new Vector3(eastShiftX, 0f, 0f);
             if (_eastHallShiftRoot != null)
                 _eastHallShiftRoot.localPosition = new Vector3(eastShiftX, 0f, 0f);
 
-            // Expand Sell Dock & orthogonal Leg-3 waypoints (Z = 2.60) cleanly with wide 3.45m machine gaps
-            float sellWpX = stage >= 6 ? 15.20f : (stage >= 4 ? 11.80f : (stage >= 3 ? 8.40f : 5.40f));
-            float sellBinX = sellWpX + 0.45f;
+            // Wide ultra-spacious Leg-3 layout along Z = 3.60 (Washer 6.6, Melter 11.0, Packer 15.4)
+            float sellWpX = stage >= 6 ? 18.80f : (stage >= 4 ? 14.20f : (stage >= 3 ? 9.80f : 6.20f));
+            float sellBinX = sellWpX + 0.65f;
 
             if (_outboundSellBin != null)
-                _outboundSellBin.position = new Vector3(sellBinX, 0f, 2.6f);
+                _outboundSellBin.position = new Vector3(sellBinX, 0f, 3.60f);
+            if (_packingWorkerAnchor != null)
+                _packingWorkerAnchor.position = new Vector3(sellBinX, 0f, 3.60f);
             if (_sellBadgeSign != null)
-                _sellBadgeSign.position = new Vector3(sellBinX - 0.15f, 2.35f, 3.35f);
+                _sellBadgeSign.position = new Vector3(sellBinX - 0.10f, 2.70f, 4.35f);
             if (_wpSell != null)
-                _wpSell.position = new Vector3(sellWpX, 0.48f, 2.6f);
+                _wpSell.position = new Vector3(sellWpX, 0.48f, 3.60f);
 
-            // Clamp un-expanded waypoints at current sell point so items never overshoot past active belt
             if (_wpWasher != null)
-                _wpWasher.position = new Vector3(stage >= 3 ? 4.70f : sellWpX, 0.48f, 2.6f);
+                _wpWasher.position = new Vector3(stage >= 3 ? 6.60f : sellWpX, 0.48f, 3.60f);
             if (_wpMelter != null)
-                _wpMelter.position = new Vector3(stage >= 4 ? 8.15f : sellWpX, 0.48f, 2.6f);
+                _wpMelter.position = new Vector3(stage >= 4 ? 11.00f : sellWpX, 0.48f, 3.60f);
             if (_wpPacker != null)
-                _wpPacker.position = new Vector3(stage >= 6 ? 11.60f : sellWpX, 0.48f, 2.6f);
+                _wpPacker.position = new Vector3(stage >= 6 ? 15.40f : sellWpX, 0.48f, 3.60f);
         }
 
         private void OnRebirthHandler(int _, int __) => RefreshStageVisuals(false);
