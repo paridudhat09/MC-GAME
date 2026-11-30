@@ -23,6 +23,52 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         private readonly Dictionary<string, WorkerDataSO> _workerMap = new Dictionary<string, WorkerDataSO>();
         private readonly Dictionary<string, LevelEntry> _machineSaveCache = new Dictionary<string, LevelEntry>();
         private readonly Dictionary<string, LevelEntry> _workerSaveCache = new Dictionary<string, LevelEntry>();
+        private readonly Dictionary<string, LevelEntry> _districtSaveCache = new Dictionary<string, LevelEntry>();
+
+        public struct CityDistrictProfile
+        {
+            public string id;
+            public string displayName;
+            public string description;
+            public int unlockStage;
+            public double baseCost;
+            public float costGrowth;
+            public double bonusPerLevel;
+            public float greenScorePerLevel;
+            public int maxLevel;
+        }
+
+        private static readonly CityDistrictProfile[] CityDistrictProfiles =
+        {
+            new CityDistrictProfile
+            {
+                id = "city_suburbs", displayName = "Clean Suburbs",
+                description = "Automated neighborhood pickup routes & curbside eco hubs.",
+                unlockStage = 1, baseCost = 2500.0, costGrowth = 1.45f,
+                bonusPerLevel = 0.08, greenScorePerLevel = 3f, maxLevel = 25
+            },
+            new CityDistrictProfile
+            {
+                id = "city_harbor", displayName = "Eco Harbor District",
+                description = "Clean container port receiving export crates by barge.",
+                unlockStage = 3, baseCost = 45000.0, costGrowth = 1.50f,
+                bonusPerLevel = 0.12, greenScorePerLevel = 4f, maxLevel = 25
+            },
+            new CityDistrictProfile
+            {
+                id = "city_solar", displayName = "Solar Tech Park",
+                description = "Zero-emission industrial campus powered by solar & wind.",
+                unlockStage = 6, baseCost = 15000000.0, costGrowth = 1.55f,
+                bonusPerLevel = 0.18, greenScorePerLevel = 5f, maxLevel = 25
+            },
+            new CityDistrictProfile
+            {
+                id = "city_metro", displayName = "Green Metropolis",
+                description = "Circular city towers running on 100% recycled metals & polymers.",
+                unlockStage = 8, baseCost = 450000000.0, costGrowth = 1.60f,
+                bonusPerLevel = 0.25, greenScorePerLevel = 6f, maxLevel = 25
+            }
+        };
 
         private float _tickTimer;
         private double _cachedBaseIncomePerSec;
@@ -491,8 +537,9 @@ namespace ScrapRecyclingFactoryTycoon.Economy
 
             double workerMult = GetWorkerBonusMultiplier();
             double rebirthMult = GetRebirthIncomeMultiplier();
+            double cityMult = GetCityIncomeMultiplier();
 
-            _cachedBaseIncomePerSec = machineSum * workerMult * stageMult * rebirthMult;
+            _cachedBaseIncomePerSec = machineSum * workerMult * stageMult * rebirthMult * cityMult;
 
             float boostMult = _config != null ? _config.temporaryBoostMultiplier : 2.0f;
             _cachedTotalIncomePerSec = _cachedBaseIncomePerSec * (Is2xBoostActive ? boostMult : 1.0);
@@ -540,6 +587,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         {
             _machineSaveCache.Clear();
             _workerSaveCache.Clear();
+            _districtSaveCache.Clear();
 
             var gm = GameManager.Instance;
             if (gm == null || gm.Data == null) return;
@@ -556,6 +604,13 @@ namespace ScrapRecyclingFactoryTycoon.Economy
                 var e = gm.Data.workers[i];
                 if (e != null && !string.IsNullOrEmpty(e.id))
                     _workerSaveCache[e.id] = e;
+            }
+
+            for (int i = 0; i < gm.Data.districts.Count; i++)
+            {
+                var e = gm.Data.districts[i];
+                if (e != null && !string.IsNullOrEmpty(e.id))
+                    _districtSaveCache[e.id] = e;
             }
 
             // Ensure starter Sorter machine is unlocked at Level 1 on new save
@@ -612,6 +667,85 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         {
             _ratesDirty = true;
             EventBus.RaiseIncomeRateChanged(TotalIncomePerSec);
+        }
+
+        public CityDistrictProfile[] GetCityDistricts() => CityDistrictProfiles;
+
+        public LevelEntry GetDistrictEntry(string districtId)
+        {
+            if (string.IsNullOrEmpty(districtId)) return null;
+            if (_districtSaveCache.TryGetValue(districtId, out var existing))
+                return existing;
+
+            var gm = GameManager.Instance;
+            if (gm == null || gm.Data == null) return null;
+
+            var created = new LevelEntry
+            {
+                id = districtId,
+                level = 0,
+                unlocked = false
+            };
+            gm.Data.districts.Add(created);
+            _districtSaveCache[districtId] = created;
+            return created;
+        }
+
+        public double GetDistrictUpgradeCost(CityDistrictProfile profile, int currentLevel)
+        {
+            return Math.Ceiling(profile.baseCost * Math.Pow(profile.costGrowth, Math.Max(0, currentLevel)));
+        }
+
+        public double GetCityIncomeMultiplier()
+        {
+            double mult = 1.0;
+            for (int i = 0; i < CityDistrictProfiles.Length; i++)
+            {
+                var p = CityDistrictProfiles[i];
+                var entry = GetDistrictEntry(p.id);
+                if (entry != null && entry.unlocked && entry.level > 0)
+                    mult += entry.level * p.bonusPerLevel;
+            }
+            return mult;
+        }
+
+        public bool TryUpgradeDistrict(string districtId)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.Data == null) return false;
+
+            int idx = -1;
+            for (int i = 0; i < CityDistrictProfiles.Length; i++)
+            {
+                if (CityDistrictProfiles[i].id == districtId)
+                {
+                    idx = i;
+                    break;
+                }
+            }
+            if (idx < 0) return false;
+
+            var profile = CityDistrictProfiles[idx];
+            if (gm.Data.currentStage < profile.unlockStage) return false;
+
+            var entry = GetDistrictEntry(districtId);
+            if (entry == null || entry.level >= profile.maxLevel) return false;
+
+            double cost = GetDistrictUpgradeCost(profile, entry.level);
+            if (!gm.TrySpendCoins(cost)) return false;
+
+            entry.unlocked = true;
+            entry.level++;
+            gm.Data.greenScore = Mathf.Min(100f, gm.Data.greenScore + profile.greenScorePerLevel);
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayCue("upgrade");
+
+            EventBus.RaiseDistrictUpgraded(entry.level);
+            EventBus.RaiseGreenScoreChanged(gm.Data.greenScore);
+            MarkRatesDirtyAndNotify();
+            gm.SaveNow();
+            return true;
         }
 
         private void OnGreenPointsChanged(int _) => MarkRatesDirtyAndNotify();

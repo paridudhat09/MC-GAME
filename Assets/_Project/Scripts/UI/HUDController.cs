@@ -65,6 +65,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private MachinesPanel _machinesPanel;
         [SerializeField] private WorkersPanel _workersPanel;
         [SerializeField] private OrdersPanel _ordersPanel;
+        [SerializeField] private CityPanel _cityPanel;
         [SerializeField] private FactoryController _factoryController;
         [SerializeField] private FactoryStarterController _starterController;
 
@@ -93,11 +94,12 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_workersTabButton != null) _workersTabButton.onClick.AddListener(ToggleWorkersPanel);
             if (_ordersTabButton != null) _ordersTabButton.onClick.AddListener(ToggleOrdersPanel);
             if (_shopTabButton != null) _shopTabButton.onClick.AddListener(OpenShopPopup);
-            if (_cityTabButton != null) _cityTabButton.onClick.AddListener(() => HandleTabClick("City", "City Map panel comes in M9!"));
+            if (_cityTabButton != null) _cityTabButton.onClick.AddListener(ToggleCityPanel);
 
             if (_machinesPanel != null) _machinesPanel.OnCloseRequested += CloseActiveDrawer;
             if (_workersPanel != null) _workersPanel.OnCloseRequested += CloseActiveDrawer;
             if (_ordersPanel != null) _ordersPanel.OnCloseRequested += CloseActiveDrawer;
+            if (_cityPanel != null) _cityPanel.OnCloseRequested += CloseActiveDrawer;
             if (_buildStepActionButton != null) _buildStepActionButton.onClick.AddListener(OnBuildActionClicked);
         }
 
@@ -132,6 +134,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_machinesPanel != null) _machinesPanel.gameObject.SetActive(false);
             if (_workersPanel != null) _workersPanel.gameObject.SetActive(false);
             if (_ordersPanel != null) _ordersPanel.gameObject.SetActive(false);
+            if (_cityPanel != null) _cityPanel.gameObject.SetActive(false);
             if (_toastContainer != null) _toastContainer.SetActive(false);
 
             if (GameManager.Instance != null)
@@ -336,6 +339,15 @@ namespace ScrapRecyclingFactoryTycoon.UI
         {
             OnBottomTabSelected?.Invoke("Orders");
             ToggleDrawerPanel(_ordersPanel);
+        }
+
+        private void ToggleCityPanel()
+        {
+            OnBottomTabSelected?.Invoke("City");
+            if (_cityPanel != null)
+                ToggleDrawerPanel(_cityPanel);
+            else
+                HandleTabClick("City", "Eco City Export Hub active!");
         }
 
         private void ToggleDrawerPanel(ScreenBase panel)
