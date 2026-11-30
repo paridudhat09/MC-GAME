@@ -23,6 +23,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
         [Header("Factory Scene Groups & Pads")]
         [SerializeField] private Transform _incomingTruck;
+        [SerializeField] private IncomingTruckController _incomingTruckCtrl;
         [SerializeField] private GameObject _conveyorAndBayGroup;
         [SerializeField] private GameObject _conveyorBuildHoloPad;
         [SerializeField] private FactoryMachine _sorterMachine;
@@ -83,6 +84,11 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
         public void PlayTruckArrival()
         {
+            if (_incomingTruckCtrl != null)
+            {
+                _incomingTruckCtrl.PlayArriveOnly();
+                return;
+            }
             if (_incomingTruck == null || !_parkPosCaptured) return;
             if (_truckRoutine != null) StopCoroutine(_truckRoutine);
             _truckRoutine = StartCoroutine(TruckArrivalRoutine());

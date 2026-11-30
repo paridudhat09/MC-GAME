@@ -17,6 +17,7 @@ namespace ScrapRecyclingFactoryTycoon.Workers
         [SerializeField] private bool _activeByDefault = false;
         [SerializeField] private bool _spawnsBeltScrap = false;
         [SerializeField] private ConveyorSystem _conveyor;
+        [SerializeField] private IncomingTruckController _unloadTruck;
         [SerializeField] private Transform _pickupWaypoint;
         [SerializeField] private Transform _dropoffWaypoint;
         [SerializeField] private GameObject _carriedScrapVisual;
@@ -34,7 +35,7 @@ namespace ScrapRecyclingFactoryTycoon.Workers
             _baseY = transform.position.y;
             if (_pickupWaypoint != null)
                 transform.position = _pickupWaypoint.position;
-            SetCarrying(true);
+            SetCarrying(_unloadTruck == null);
         }
 
         private void Update()
@@ -85,8 +86,25 @@ namespace ScrapRecyclingFactoryTycoon.Workers
                 }
                 else
                 {
+                    if (_unloadTruck != null)
+                    {
+                        // Wait cleanly at curb while empty truck leaves and fresh truck parks
+                        if (!_unloadTruck.IsReadyForUnload || !_unloadTruck.TryUnloadOne(true))
+                        {
+                            SetCarrying(false);
+                            if (_unloadTruck.transform != null)
+                            {
+                                Vector3 lookVec = _unloadTruck.transform.position - transform.position;
+                                lookVec.y = 0f;
+                                if (lookVec.sqrMagnitude > 0.01f)
+                                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(lookVec.normalized, Vector3.up), dt * 8f);
+                            }
+                            return;
+                        }
+                    }
+
                     SetCarrying(true);
-                    _pauseTimer = 0.25f;
+                    _pauseTimer = 0.20f;
                 }
 
                 _headingToDropoff = !_headingToDropoff;
