@@ -20,6 +20,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         [SerializeField] private FactoryMachine[] _machines;
         [SerializeField] private Transform _sellDropPoint;
         [SerializeField] private WorldStationBadge _sellBadge;
+        [SerializeField] private ExportDeliveryTruck _exportTruck;
         [SerializeField] private FloatingTextSpawner _floatingSpawner;
         [SerializeField] private Material _scrapBaseMaterial;
         [SerializeField] private Material _crateMaterial;
@@ -346,7 +347,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 ? _sellDropPoint.position + Vector3.up * 2.45f
                 : transform.position + Vector3.up * 1.8f;
 
-            if (_sellQueuedCount > 0)
+            int soldCount = _sellQueuedCount;
+            if (soldCount > 0)
             {
                 if (GameManager.Instance != null)
                 {
@@ -354,7 +356,9 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                     GameManager.Instance.SaveNow();
                 }
 
-                OrderManager.Instance?.NotifyScrapDelivered(_sellQueuedCount);
+                OrderManager.Instance?.NotifyScrapDelivered(soldCount);
+                if (_exportTruck != null)
+                    _exportTruck.NotifyBatchPacked(soldCount, payout);
 
                 if (_floatingSpawner != null)
                     _floatingSpawner.SpawnCoinPopup(popupPos, payout);

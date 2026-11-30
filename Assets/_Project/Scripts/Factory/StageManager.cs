@@ -34,14 +34,17 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         [SerializeField] private Transform _eastPerimeterShiftRoot;
         [SerializeField] private Transform _eastHallShiftRoot;
         [SerializeField] private Transform _outboundSellBin;
+        [SerializeField] private ExportDeliveryTruck _exportTruck;
         [SerializeField] private Transform _packingWorkerAnchor;
         [SerializeField] private Transform _sellBadgeSign;
+        [SerializeField] private Transform _exportBadgeSign;
         [SerializeField] private Transform _wpWasher;
         [SerializeField] private Transform _wpMelter;
         [SerializeField] private Transform _wpPacker;
         [SerializeField] private Transform _wpSell;
 
         private Coroutine _transitionRoutine;
+        private Transform _animatingGroup;
 
         private void OnEnable()
         {
@@ -82,6 +85,17 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
             ApplyFactorySpaceExpansion(stage);
 
+            if (_transitionRoutine != null)
+            {
+                StopCoroutine(_transitionRoutine);
+                _transitionRoutine = null;
+            }
+            if (_animatingGroup != null)
+            {
+                _animatingGroup.localScale = Vector3.one;
+                _animatingGroup = null;
+            }
+
             if (animateNewStage)
             {
                 GameObject newest = stage switch
@@ -99,8 +113,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 };
                 if (newest != null)
                 {
-                    if (_transitionRoutine != null) StopCoroutine(_transitionRoutine);
-                    _transitionRoutine = StartCoroutine(PopStageGroup(newest.transform));
+                    _animatingGroup = newest.transform;
+                    _transitionRoutine = StartCoroutine(PopStageGroup(_animatingGroup));
                 }
             }
         }
@@ -128,8 +142,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             if (_beltLeg3Stage4 != null) _beltLeg3Stage4.SetActive(stage >= 4);
             if (_beltLeg3Stage6 != null) _beltLeg3Stage6.SetActive(stage >= 6);
 
-            // Shift outer East rim/lawn/trees & Stage 3 East glass wall outward cleanly with >= 1.25m walk space behind Sell Dock
-            float eastShiftX = stage >= 6 ? 13.0f : (stage >= 4 ? 8.4f : (stage >= 3 ? 4.0f : 0f));
+            // Shift outer East rim/lawn/trees & Stage 3 East glass wall outward cleanly with full Export Truck loading room!
+            float eastShiftX = stage >= 6 ? 16.0f : (stage >= 4 ? 11.0f : (stage >= 3 ? 6.2f : 0f));
             if (_eastPerimeterShiftRoot != null)
                 _eastPerimeterShiftRoot.localPosition = new Vector3(eastShiftX, 0f, 0f);
             if (_eastHallShiftRoot != null)
@@ -141,10 +155,14 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
             if (_outboundSellBin != null)
                 _outboundSellBin.position = new Vector3(sellBinX, 0f, 3.60f);
+            if (_exportTruck != null)
+                _exportTruck.SetParkedPosition(new Vector3(sellBinX + 2.75f, 0f, 3.60f));
             if (_packingWorkerAnchor != null)
                 _packingWorkerAnchor.position = new Vector3(sellBinX, 0f, 3.60f);
             if (_sellBadgeSign != null)
                 _sellBadgeSign.position = new Vector3(sellBinX - 0.10f, 2.70f, 4.35f);
+            if (_exportBadgeSign != null)
+                _exportBadgeSign.position = new Vector3(sellBinX + 2.85f, 2.85f, 4.35f);
             if (_wpSell != null)
                 _wpSell.position = new Vector3(sellWpX, 0.48f, 3.60f);
 
@@ -163,6 +181,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         private static void SetGroupState(GameObject group, bool active)
         {
             if (group == null) return;
+            group.transform.localScale = Vector3.one;
             group.SetActive(active);
             if (active) SyncGroupMachines(group);
         }

@@ -73,6 +73,7 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public float playerXp = 0f;
         public int totalOrdersCompleted = 0;
         public int orderStreak = 0;
+        public int totalShipments = 0;
 
         // Machines, Workers, City, Skins
         public List<LevelEntry> machines = new List<LevelEntry>();

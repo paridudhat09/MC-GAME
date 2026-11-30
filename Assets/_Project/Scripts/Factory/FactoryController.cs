@@ -18,9 +18,11 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         [SerializeField] private Camera _worldCamera;
         [SerializeField] private ConveyorSystem _conveyor;
         [SerializeField] private Transform _incomingTruck;
+        [SerializeField] private IncomingTruckController _incomingTruckCtrl;
         [SerializeField] private Transform _truckDumpBed;
         [SerializeField] private Transform _rawScrapBay;
         [SerializeField] private Transform _outboundSellDock;
+        [SerializeField] private ExportDeliveryTruck _exportTruck;
         [SerializeField] private WorldStationBadge _truckBadge;
         [SerializeField] private FloatingTextSpawner _floatingSpawner;
         [SerializeField] private FactoryStarterController _starterController;
@@ -65,7 +67,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 _waitPopupCooldown = Mathf.Max(0f, _waitPopupCooldown - dt);
 
             bool truckDrivingIn = _starterController != null && _starterController.IsTruckArriving;
-            if (!truckDrivingIn)
+            if (_incomingTruckCtrl == null && !truckDrivingIn)
                 AnimateTruck(dt);
 
             UpdateTruckBadge();
@@ -175,6 +177,12 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 return;
             }
 
+            if (_exportTruck != null && hit.collider.transform.IsChildOf(_exportTruck.transform))
+            {
+                _exportTruck.TryManualDispatch();
+                return;
+            }
+
             if ((_incomingTruck != null && hit.collider.transform.IsChildOf(_incomingTruck)) ||
                 (_rawScrapBay != null && hit.collider.transform.IsChildOf(_rawScrapBay)))
             {
@@ -208,6 +216,16 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 return;
             }
 
+            if (_incomingTruckCtrl != null && !_incomingTruckCtrl.TryUnloadOne(true))
+            {
+                if (_floatingSpawner != null && _incomingTruck != null && _waitPopupCooldown <= 0f)
+                {
+                    _waitPopupCooldown = 0.45f;
+                    _floatingSpawner.SpawnText(_incomingTruckCtrl.ParkedPosition + Vector3.up * 1.85f, "TRUCK SWAPPING...", new Color(1f, 0.78f, 0.25f, 1f));
+                }
+                return;
+            }
+
             _truckCooldownTotal = GetEffectiveCooldown(_baseTruckCooldown, 0.45f);
             _truckCooldownRemaining = _truckCooldownTotal;
 
@@ -216,7 +234,10 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             BounceTruck();
 
             if (_floatingSpawner != null && _incomingTruck != null && spawned > 0)
-                _floatingSpawner.SpawnText(_incomingTruck.position + Vector3.up * 1.75f, $"+{spawned} SCRAP!", new Color(0.14f, 0.84f, 1f, 1f));
+            {
+                Vector3 txtPos = _incomingTruckCtrl != null ? _incomingTruckCtrl.ParkedPosition : _incomingTruck.position;
+                _floatingSpawner.SpawnText(txtPos + Vector3.up * 1.75f, $"+{spawned} SCRAP!", new Color(0.14f, 0.84f, 1f, 1f));
+            }
             if (AudioManager.Instance != null) AudioManager.Instance.PlayClick();
         }
 
@@ -246,10 +267,22 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         private void UpdateTruckBadge()
         {
             if (_truckBadge == null) return;
-            if (_truckCooldownRemaining > 0.05f && _truckCooldownTotal > 0.01f)
+            if (_incomingTruckCtrl != null && _incomingTruckCtrl.IsDeparting)
+            {
+                _truckBadge.SetDisplay("TRUCK LEAVING", 1f, true, new Color(1f, 0.65f, 0.18f));
+            }
+            else if (_incomingTruckCtrl != null && _incomingTruckCtrl.IsArriving)
+            {
+                _truckBadge.SetDisplay("NEW TRUCK!", 1f, true, new Color(0.24f, 0.90f, 0.50f));
+            }
+            else if (_truckCooldownRemaining > 0.05f && _truckCooldownTotal > 0.01f)
             {
                 float ratio = 1f - Mathf.Clamp01(_truckCooldownRemaining / _truckCooldownTotal);
                 _truckBadge.SetDisplay($"RELOAD {_truckCooldownRemaining:0.0}s", ratio, true, new Color(0.20f, 0.78f, 1f));
+            }
+            else if (_incomingTruckCtrl != null)
+            {
+                _truckBadge.SetDisplay($"1. TRUCK ({_incomingTruckCtrl.CargoRemaining}/{_incomingTruckCtrl.Capacity})", 0f, false, Color.white);
             }
             else
             {

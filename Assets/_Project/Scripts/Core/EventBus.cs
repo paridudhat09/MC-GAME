@@ -29,6 +29,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static event Action<string, int> OnMachineUpgraded;
         public static event Action<string, int> OnWorkerUpgraded;
         public static event Action<string, double, int> OnOrderCompleted;
+        public static event Action<int> OnShipmentDispatched;
+        public static event Action<int> OnDistrictUpgraded;
         public static event Action<int, int> OnRebirth;
         public static event Action OnSettingsChanged;
         public static event Action<int> OnDailyLoginClaimed;
@@ -46,6 +48,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static void RaiseMachineUpgraded(string machineId, int newLevel) => OnMachineUpgraded?.Invoke(machineId, newLevel);
         public static void RaiseWorkerUpgraded(string workerId, int newLevel) => OnWorkerUpgraded?.Invoke(workerId, newLevel);
         public static void RaiseOrderCompleted(string orderId, double coinReward, int gemReward) => OnOrderCompleted?.Invoke(orderId, coinReward, gemReward);
+        public static void RaiseShipmentDispatched(int totalShipments) => OnShipmentDispatched?.Invoke(totalShipments);
+        public static void RaiseDistrictUpgraded(int totalDistrictLevels) => OnDistrictUpgraded?.Invoke(totalDistrictLevels);
         public static void RaiseRebirth(int gainedGp, int totalGp) => OnRebirth?.Invoke(gainedGp, totalGp);
         public static void RaiseSettingsChanged() => OnSettingsChanged?.Invoke();
         public static void RaiseDailyLoginClaimed(int newStreak) => OnDailyLoginClaimed?.Invoke(newStreak);
@@ -68,6 +72,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
             OnMachineUpgraded = null;
             OnWorkerUpgraded = null;
             OnOrderCompleted = null;
+            OnShipmentDispatched = null;
+            OnDistrictUpgraded = null;
             OnRebirth = null;
             OnSettingsChanged = null;
             OnDailyLoginClaimed = null;
