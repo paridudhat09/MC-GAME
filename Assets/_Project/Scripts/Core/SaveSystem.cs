@@ -127,6 +127,49 @@ namespace ScrapRecyclingFactoryTycoon.Core
             }
         }
 
+        /// <summary>
+        /// Builds a full Stage 10 completed showcase SaveData (all 10 stages, all 6 machines,
+        /// all 5 bots, and all 4 Eco City Districts active) for inspecting the complete factory.
+        /// </summary>
+        public static SaveData CreateFullCompletePreviewSave()
+        {
+            var data = SaveData.CreateDefault();
+            data.currentStage = 10;
+            data.starterBuildStep = 2;
+            data.automationUnlocked = true;
+            data.tutorialCompleted = true;
+            data.coins = 85000000.0;
+            data.lifetimeCoinsThisRun = 1500000000.0;
+            data.lifetimeCoinsAllTime = 2500000000.0;
+            data.gems = 500;
+            data.greenPoints = 15;
+            data.greenScore = 100f;
+            data.rebirthCount = 1;
+            data.playerLevel = 25;
+            data.totalOrdersCompleted = 24;
+            data.orderStreak = 6;
+            data.totalShipments = 18;
+
+            data.machines.Add(new LevelEntry { id = "sorter", level = 50, unlocked = true });
+            data.machines.Add(new LevelEntry { id = "shredder", level = 35, unlocked = true });
+            data.machines.Add(new LevelEntry { id = "washer", level = 30, unlocked = true });
+            data.machines.Add(new LevelEntry { id = "melter", level = 25, unlocked = true });
+            data.machines.Add(new LevelEntry { id = "packer", level = 25, unlocked = true });
+            data.machines.Add(new LevelEntry { id = "dock_packer", level = 25, unlocked = true });
+
+            data.workers.Add(new LevelEntry { id = "collector", level = 10, unlocked = true });
+            data.workers.Add(new LevelEntry { id = "loader", level = 8, unlocked = true });
+            data.workers.Add(new LevelEntry { id = "repair", level = 6, unlocked = true });
+            data.workers.Add(new LevelEntry { id = "seller", level = 6, unlocked = true });
+            data.workers.Add(new LevelEntry { id = "packer_bot", level = 6, unlocked = true });
+
+            data.districts.Add(new LevelEntry { id = "city_suburbs", level = 5, unlocked = true });
+            data.districts.Add(new LevelEntry { id = "city_harbor", level = 4, unlocked = true });
+            data.districts.Add(new LevelEntry { id = "city_solar", level = 3, unlocked = true });
+            data.districts.Add(new LevelEntry { id = "city_metro", level = 2, unlocked = true });
+            return data;
+        }
+
         private static bool TryReadEnvelope(string path, out SaveData data)
         {
             data = null;

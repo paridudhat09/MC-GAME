@@ -207,5 +207,21 @@ namespace ScrapRecyclingFactoryTycoon.Core
             EventBus.RaiseGreenPointsChanged(Data.greenPoints);
             EventBus.RaiseSettingsChanged();
         }
+
+        /// <summary>
+        /// Loads the provided SaveData directly into active play session and notifies listeners.
+        /// </summary>
+        public void ApplyCustomSaveData(SaveData customData)
+        {
+            if (customData == null) return;
+            Data = customData;
+            SaveNow();
+            EventBus.RaiseCoinsChanged(Data.coins, 0);
+            EventBus.RaiseGemsChanged(Data.gems, 0);
+            EventBus.RaiseGreenPointsChanged(Data.greenPoints);
+            EventBus.RaiseGreenScoreChanged(Data.greenScore);
+            EventBus.RaiseStageUnlocked(Data.currentStage);
+            EventBus.RaiseSettingsChanged();
+        }
     }
 }

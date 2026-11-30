@@ -19,7 +19,7 @@ MonoBehaviour:
   stageMultiplier: 7
   rebirthStageBonus: 2.5
   maxActiveBots: 9
-  panMin: {x: -8, y: -8}
-  panMax: {x: 20, y: 14}
+  panMin: {x: -11, y: -9}
+  panMax: {x: 28, y: 15}
   minOrthoZoom: 5
-  maxOrthoZoom: 18
+  maxOrthoZoom: 21
