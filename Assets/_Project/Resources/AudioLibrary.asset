@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c39f9926ec1faeb4a97007c1e43ffdb0, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.Core.AudioLibrarySO
+  defaultMusic: {fileID: 8300000, guid: 3ed1e6d7f0a0cc040a78ebdb3feeeca5, type: 3}
+  defaultClick: {fileID: 8300000, guid: a8167634528440c41a1b648185e5fd51, type: 3}
+  sfxCues:
+  - cueName: click
+    clip: {fileID: 8300000, guid: a8167634528440c41a1b648185e5fd51, type: 3}
+  - cueName: collect
+    clip: {fileID: 8300000, guid: da72facaa9a1d12458fba69504f0feb8, type: 3}
+  - cueName: upgrade
+    clip: {fileID: 8300000, guid: cc6319821bba6f74e939cbea1d2fd095, type: 3}
+  - cueName: stage_unlock
+    clip: {fileID: 8300000, guid: be5e5894a42d00146991f2995144810b, type: 3}
+  - cueName: truck_horn
+    clip: {fileID: 8300000, guid: 9cd0956622270514f8080c76a31f9774, type: 3}
+  - cueName: pack_stamp
+    clip: {fileID: 8300000, guid: 2ebc17e1598ff2440b0f028a47e0952c, type: 3}
