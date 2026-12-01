@@ -1636,6 +1636,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.Core.AudioManager
   _musicSource: {fileID: 0}
   _sfxSource: {fileID: 0}
+  _defaultMusicClip: {fileID: 0}
   _defaultClickClip: {fileID: 0}
   _sfxCues: []
 --- !u!4 &1886765756

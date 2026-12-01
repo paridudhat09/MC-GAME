@@ -363,8 +363,14 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 if (_floatingSpawner != null)
                     _floatingSpawner.SpawnCoinPopup(popupPos, payout);
 
+                if (FactoryVfxController.Instance != null)
+                    FactoryVfxController.Instance.PlayMachineBurst(popupPos - Vector3.up * 1.1f, new Color(0.24f, 0.92f, 0.50f));
+
                 if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.PlayCue("pack_stamp");
                     AudioManager.Instance.PlayCue("collect");
+                }
             }
 
             _sellQueuedCount = 0;

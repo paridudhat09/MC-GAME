@@ -451,6 +451,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
         {
             if (EconomyManager.Instance != null)
                 EconomyManager.Instance.Activate2xBoost(300f);
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayCue("upgrade");
             RefreshBoostLabel();
             ShowToast("2x Production Speed Active (5m)!");
         }

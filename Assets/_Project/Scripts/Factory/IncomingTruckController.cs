@@ -173,6 +173,10 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
                         if (_floatingSpawner != null)
                             _floatingSpawner.SpawnText(_parkedPos + Vector3.up * 2.0f, "NEW TRUCK!", new Color(1f, 0.88f, 0.35f, 1f));
+                        if (FactoryVfxController.Instance != null)
+                            FactoryVfxController.Instance.PlayTruckPuff(_parkedPos + Vector3.up * 1.15f);
+                        if (AudioManager.Instance != null)
+                            AudioManager.Instance.PlayCue("truck_horn");
                     }
                     break;
                 }
@@ -254,6 +258,10 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
             if (_floatingSpawner != null)
                 _floatingSpawner.SpawnText(_parkedPos + Vector3.up * 2.1f, "NEXT TRUCK!", new Color(0.45f, 0.88f, 1f, 1f));
+            if (FactoryVfxController.Instance != null)
+                FactoryVfxController.Instance.PlayTruckPuff(_parkedPos + Vector3.up * 1.15f);
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayCue("truck_horn");
         }
 
         private void BeginNextTruckArrival()

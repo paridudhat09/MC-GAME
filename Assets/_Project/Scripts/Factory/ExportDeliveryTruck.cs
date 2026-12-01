@@ -295,8 +295,13 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
             if (_floatingSpawner != null)
                 _floatingSpawner.SpawnCoinPopup(_parkedPos + Vector3.up * 2.25f, dispatchBonus);
+            if (FactoryVfxController.Instance != null)
+                FactoryVfxController.Instance.PlayExportConfetti(_parkedPos + Vector3.up * 1.45f);
             if (AudioManager.Instance != null)
+            {
                 AudioManager.Instance.PlayCue("collect");
+                AudioManager.Instance.PlayCue("truck_horn");
+            }
         }
 
         private void BeginNextTruckArrival()

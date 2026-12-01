@@ -272,6 +272,22 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             _releaseCooldown = 0.14f;
             _tapBoostTimer = 0.20f;
             ApplyBeaconColor(new Color(0.22f, 0.92f, 0.45f));
+
+            if (FactoryVfxController.Instance != null)
+                FactoryVfxController.Instance.PlayMachineBurst(transform.position + Vector3.up * 1.35f, GetMachineSparkColor());
+        }
+
+        private Color GetMachineSparkColor()
+        {
+            return _machineId switch
+            {
+                "sorter" => new Color(0.25f, 0.78f, 1f),
+                "shredder" => new Color(1f, 0.42f, 0.28f),
+                "washer" => new Color(0.22f, 0.94f, 0.76f),
+                "melter" => new Color(1f, 0.78f, 0.15f),
+                "packer" => new Color(0.75f, 0.46f, 1f),
+                _ => Color.white
+            };
         }
 
         private float GetSpeedMultiplier()
