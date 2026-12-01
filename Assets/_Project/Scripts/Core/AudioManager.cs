@@ -24,10 +24,16 @@ namespace ScrapRecyclingFactoryTycoon.Core
         [SerializeField] private AudioSource _sfxSource;
 
         [Header("Cue Library")]
+        [SerializeField] private AudioClip _defaultMusicClip;
         [SerializeField] private AudioClip _defaultClickClip;
         [SerializeField] private List<NamedClip> _sfxCues = new List<NamedClip>();
 
         private readonly Dictionary<string, AudioClip> _cueLookup = new Dictionary<string, AudioClip>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, float> _cueLastPlayedTime = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+
+        public bool HasMusicClip => _defaultMusicClip != null;
+        public int CueCount => _cueLookup.Count;
+        public bool IsMusicPlaying => _musicSource != null && _musicSource.isPlaying;
 
         private void Awake()
         {
@@ -40,6 +46,7 @@ namespace ScrapRecyclingFactoryTycoon.Core
             DontDestroyOnLoad(gameObject);
 
             EnsureAudioSources();
+            LoadFallbackLibraryIfNeeded();
             RebuildCueMap();
         }
 
@@ -56,6 +63,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
         private void Start()
         {
             ApplySettings();
+            if (_defaultMusicClip != null)
+                PlayMusic(_defaultMusicClip);
         }
 
         /// <summary>
@@ -94,13 +103,19 @@ namespace ScrapRecyclingFactoryTycoon.Core
         }
 
         /// <summary>
-        /// Plays a registered SFX cue by name if present and SFX is enabled.
+        /// Plays a registered SFX cue by name if present and SFX is enabled (with 55ms anti-spam throttle).
         /// </summary>
         public void PlayCue(string cueName)
         {
             if (string.IsNullOrEmpty(cueName)) return;
+            float now = Time.unscaledTime;
+            if (_cueLastPlayedTime.TryGetValue(cueName, out float last) && now - last < 0.055f)
+                return;
             if (_cueLookup.TryGetValue(cueName, out AudioClip clip) && clip != null)
+            {
+                _cueLastPlayedTime[cueName] = now;
                 PlaySfx(clip);
+            }
         }
 
         /// <summary>
@@ -158,6 +173,22 @@ namespace ScrapRecyclingFactoryTycoon.Core
                 _sfxSource.loop = false;
                 _sfxSource.playOnAwake = false;
             }
+        }
+
+        private void LoadFallbackLibraryIfNeeded()
+        {
+            if (_defaultMusicClip != null && _sfxCues.Count > 0)
+                return;
+
+            var lib = Resources.Load<AudioLibrarySO>("AudioLibrary");
+            if (lib == null) return;
+
+            if (_defaultMusicClip == null)
+                _defaultMusicClip = lib.defaultMusic;
+            if (_defaultClickClip == null)
+                _defaultClickClip = lib.defaultClick;
+            if ((_sfxCues == null || _sfxCues.Count == 0) && lib.sfxCues != null && lib.sfxCues.Count > 0)
+                _sfxCues = new List<NamedClip>(lib.sfxCues);
         }
 
         private void RebuildCueMap()
