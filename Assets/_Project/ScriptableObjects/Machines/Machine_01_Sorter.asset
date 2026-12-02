@@ -18,9 +18,9 @@ MonoBehaviour:
   unlockStage: 1
   accentColor: {r: 0.2, g: 0.56, b: 0.96, a: 1}
   baseCost: 50
-  costGrowth: 1.15
+  costGrowth: 1.22
   baseOutputPerSec: 4
-  maxLevel: 250
+  maxLevel: 60
   baseSpeed: 1
   speedPerLevel: 0.04
   baseQuality: 1

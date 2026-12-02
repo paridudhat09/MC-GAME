@@ -19,8 +19,8 @@ MonoBehaviour:
   accentColor: {r: 0.95, g: 0.56, b: 0.18, a: 1}
   hireCost: 1400
   baseUpgradeCost: 850
-  costGrowth: 1.15
-  maxLevel: 100
+  costGrowth: 1.35
+  maxLevel: 28
   baseSpeed: 2.5
   speedPerLevel: 0.2
   baseCapacity: 3

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.Economy.EconomyConfigSO
   tickIntervalSeconds: 0.1
   startingBaseIncomePerSec: 4
-  defaultCostGrowth: 1.15
-  milestoneInterval: 25
-  milestoneMultiplier: 2
+  defaultCostGrowth: 1.22
+  milestoneInterval: 15
+  milestoneMultiplier: 1.8
   greenPointBonusPerPoint: 0.1
   temporaryBoostMultiplier: 2
   maxOfflineHours: 8
