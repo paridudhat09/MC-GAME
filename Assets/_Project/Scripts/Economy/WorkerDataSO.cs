@@ -21,7 +21,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         [Min(1)] public double hireCost = 250.0;
         [Min(1)] public double baseUpgradeCost = 150.0;
         [Min(1.01f)] public float costGrowth = 1.15f;
-        [Min(1)] public int maxLevel = 100;
+        [Min(1)] public int maxLevel = 30;
 
         [Header("Stats & Economy Bonus")]
         [Min(0.5f)] public float baseSpeed = 2.0f;

@@ -21,7 +21,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         [Min(1)] public double baseCost = 50.0;
         [Min(1.01f)] public float costGrowth = 1.15f;
         [Min(0.1f)] public double baseOutputPerSec = 5.0;
-        [Min(1)] public int maxLevel = 250;
+        [Min(1)] public int maxLevel = 60;
 
         [Header("Machine Speed & Quality")]
         [Min(0.1f)] public float baseSpeed = 1.0f;

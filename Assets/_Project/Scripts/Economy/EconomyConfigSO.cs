@@ -14,9 +14,9 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         public double startingBaseIncomePerSec = 4.0;
 
         [Header("Upgrade & Milestone Curves")]
-        [Min(1.01f)] public float defaultCostGrowth = 1.15f;
-        [Min(5)] public int milestoneInterval = 25;
-        [Min(1.1f)] public float milestoneMultiplier = 2.0f;
+        [Min(1.01f)] public float defaultCostGrowth = 1.22f;
+        [Min(5)] public int milestoneInterval = 15;
+        [Min(1.1f)] public float milestoneMultiplier = 1.8f;
 
         [Header("Multipliers")]
         [Min(0f)] public float greenPointBonusPerPoint = 0.10f;
