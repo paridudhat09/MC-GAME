@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78dd2ce9b6bcabd46805caa5b98c84ac, type: 3}
+  m_Name: State_19_dnhdd
+  m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.States.IndianStateSO
+  stateId: dnhdd
+  displayName: Dadra & Nagar Haveli
+  specialtyName: Industrial Corridor
+  specialtyDescription: "Small-scale industrial zone \u2014 mixed metal & plastic waste."
+  unlockOrder: 19
+  difficultyTier: 3
+  costMultiplier: 2.5
+  incomeMultiplier: 1.6
+  specialtyBonusPercent: 10
+  passiveIncomePerSec: 2.4
+  mapPosition: {x: 0.18, y: 0.42}
+  stateColor: {r: 0.95, g: 0.72, b: 0.2, a: 1}
+  emoji: "\U0001F3ED"

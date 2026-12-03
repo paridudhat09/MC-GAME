@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78dd2ce9b6bcabd46805caa5b98c84ac, type: 3}
+  m_Name: State_36_sikkim
+  m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.States.IndianStateSO
+  stateId: sikkim
+  displayName: Sikkim
+  specialtyName: Organic Capital
+  specialtyDescription: "India's first organic state \u2014 the ultimate green recycling frontier!"
+  unlockOrder: 36
+  difficultyTier: 5
+  costMultiplier: 5
+  incomeMultiplier: 2.5
+  specialtyBonusPercent: 25
+  passiveIncomePerSec: 10
+  mapPosition: {x: 0.7, y: 0.58}
+  stateColor: {r: 0.68, g: 0.36, b: 0.9, a: 1}
+  emoji: "\U0001F3D4\uFE0F"

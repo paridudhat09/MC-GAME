@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78dd2ce9b6bcabd46805caa5b98c84ac, type: 3}
+  m_Name: State_27_delhi
+  m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.States.IndianStateSO
+  stateId: delhi
+  displayName: Delhi NCT
+  specialtyName: Mega City E-Waste Hub
+  specialtyDescription: "National capital \u2014 largest e-waste generation center in India."
+  unlockOrder: 27
+  difficultyTier: 4
+  costMultiplier: 3.5
+  incomeMultiplier: 2
+  specialtyBonusPercent: 20
+  passiveIncomePerSec: 6
+  mapPosition: {x: 0.35, y: 0.68}
+  stateColor: {r: 0.9, g: 0.4, b: 0.3, a: 1}
+  emoji: "\U0001F3D9\uFE0F"
