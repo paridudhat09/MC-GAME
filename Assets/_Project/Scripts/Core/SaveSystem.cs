@@ -208,6 +208,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
             if (data.machines == null) data.machines = new System.Collections.Generic.List<LevelEntry>();
             if (data.workers == null) data.workers = new System.Collections.Generic.List<LevelEntry>();
             if (data.districts == null) data.districts = new System.Collections.Generic.List<LevelEntry>();
+            if (data.stateProgress == null) data.stateProgress = new System.Collections.Generic.List<StateProgressEntry>();
+            if (string.IsNullOrEmpty(data.currentStateId)) data.currentStateId = "gujarat";
             if (data.unlockedSkins == null || data.unlockedSkins.Count == 0)
                 data.unlockedSkins = new System.Collections.Generic.List<string> { "default" };
             if (string.IsNullOrEmpty(data.equippedSkin))

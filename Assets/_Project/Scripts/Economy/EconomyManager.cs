@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ScrapRecyclingFactoryTycoon.Core;
+using ScrapRecyclingFactoryTycoon.States;
 
 namespace ScrapRecyclingFactoryTycoon.Economy
 {
@@ -228,6 +229,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         public void SyncFromSaveData()
         {
             RebuildSaveCaches();
+            StateProgressionManager.Instance?.SyncFromSaveData();
             MarkRatesDirtyAndNotify();
         }
 
@@ -480,6 +482,10 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             int keepGems = gm.Data.gems;
             double keepAllTimeCoins = gm.Data.lifetimeCoinsAllTime;
             int keepOrders = gm.Data.totalOrdersCompleted;
+            string keepStateId = gm.Data.currentStateId;
+            int keepStateCompletions = gm.Data.stateCompletionCount;
+            int keepStateMastery = gm.Data.stateMasteryPoints;
+            var keepStateProgress = gm.Data.stateProgress;
 
             gm.ResetAllSaveData(true);
 
@@ -488,10 +494,15 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             gm.Data.gems = keepGems;
             gm.Data.lifetimeCoinsAllTime = keepAllTimeCoins;
             gm.Data.totalOrdersCompleted = keepOrders;
+            gm.Data.currentStateId = string.IsNullOrEmpty(keepStateId) ? StateProgressionManager.StarterStateId : keepStateId;
+            gm.Data.stateCompletionCount = keepStateCompletions;
+            gm.Data.stateMasteryPoints = keepStateMastery;
+            gm.Data.stateProgress = keepStateProgress ?? new List<StateProgressEntry>();
             gm.Data.coins = 500.0; // Generous Rebirth kick-start coins
             gm.Data.lifetimeCoinsThisRun = 500.0;
 
             RebuildSaveCaches();
+            StateProgressionManager.Instance?.SyncFromSaveData();
             MarkRatesDirtyAndNotify();
 
             if (AudioManager.Instance != null)
@@ -539,7 +550,19 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             double rebirthMult = GetRebirthIncomeMultiplier();
             double cityMult = GetCityIncomeMultiplier();
 
-            _cachedBaseIncomePerSec = machineSum * workerMult * stageMult * rebirthMult * cityMult;
+            // M12: State difficulty income multiplier, mastery & passive income from completed states
+            double stateIncomeMult = 1.0;
+            double stateMasteryMult = 1.0;
+            double statePassiveIncome = 0.0;
+            var spm = StateProgressionManager.Instance;
+            if (spm != null)
+            {
+                stateIncomeMult = spm.GetCurrentIncomeMultiplier();
+                stateMasteryMult = spm.GetStateMasteryMultiplier();
+                statePassiveIncome = spm.GetCompletedStatesPassiveIncome();
+            }
+
+            _cachedBaseIncomePerSec = (machineSum * workerMult * stageMult * rebirthMult * cityMult * stateIncomeMult * stateMasteryMult) + statePassiveIncome;
 
             float boostMult = _config != null ? _config.temporaryBoostMultiplier : 2.0f;
             _cachedTotalIncomePerSec = _cachedBaseIncomePerSec * (Is2xBoostActive ? boostMult : 1.0);

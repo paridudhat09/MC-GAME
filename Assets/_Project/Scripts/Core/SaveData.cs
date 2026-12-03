@@ -34,6 +34,20 @@ namespace ScrapRecyclingFactoryTycoon.Core
     }
 
     /// <summary>
+    /// Serializable per-state progression entry for India Map multi-state system.
+    /// Tracks unlock status, highest stage reached, and lifetime earnings in each state.
+    /// </summary>
+    [Serializable]
+    public class StateProgressEntry
+    {
+        public string stateId;
+        public int highestStage;         // 0 = not started, 1-10
+        public bool completed;           // true if highestStage == 10 and state finished
+        public bool unlocked;            // true if player can enter this state
+        public double lifetimeCoinsInState;
+    }
+
+    /// <summary>
     /// Serializable player settings block persisted across sessions.
     /// </summary>
     [Serializable]
@@ -90,6 +104,12 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public int dailyLoginStreak = 0;
         public long lastFreeGiftUtcTicks = 0;
         public float boost2xRemainingSeconds = 0f;
+
+        // India Map State Progression (M12)
+        public string currentStateId = "gujarat";
+        public int stateCompletionCount = 0;
+        public int stateMasteryPoints = 0;
+        public List<StateProgressEntry> stateProgress = new List<StateProgressEntry>();
 
         // Onboarding & Automation Progression
         public bool adsRemoved = false;
