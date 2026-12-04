@@ -22,6 +22,6 @@ MonoBehaviour:
   incomeMultiplier: 2.5
   specialtyBonusPercent: 22
   passiveIncomePerSec: 8.2
-  mapPosition: {x: 0.88, y: 0.54}
+  mapPosition: {x: 0.89, y: 0.52}
   stateColor: {r: 0.68, g: 0.36, b: 0.9, a: 1}
   emoji: "\U0001F33F"
