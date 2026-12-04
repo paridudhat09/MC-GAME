@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using ScrapRecyclingFactoryTycoon.Core;
 using ScrapRecyclingFactoryTycoon.Economy;
 using ScrapRecyclingFactoryTycoon.Factory;
+using ScrapRecyclingFactoryTycoon.States;
 using ScrapRecyclingFactoryTycoon.Utils;
 
 namespace ScrapRecyclingFactoryTycoon.UI
@@ -55,6 +56,11 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private UnityEngine.UI.Button _buildStepActionButton;
         [SerializeField] private TMP_Text _buildStepActionLabel;
 
+        [Header("India State Selector (M13)")]
+        [SerializeField] private UnityEngine.UI.Button _stateSelectorButton;
+        [SerializeField] private TMP_Text _stateSelectorNameText;
+        [SerializeField] private TMP_Text _stateSelectorProgressText;
+
         [Header("Feedback Toast & Scene Popups")]
         [SerializeField] private GameObject _toastContainer;
         [SerializeField] private TMP_Text _toastText;
@@ -99,7 +105,13 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_machinesPanel != null) _machinesPanel.OnCloseRequested += CloseActiveDrawer;
             if (_workersPanel != null) _workersPanel.OnCloseRequested += CloseActiveDrawer;
             if (_ordersPanel != null) _ordersPanel.OnCloseRequested += CloseActiveDrawer;
-            if (_cityPanel != null) _cityPanel.OnCloseRequested += CloseActiveDrawer;
+            if (_cityPanel != null)
+            {
+                _cityPanel.OnCloseRequested += CloseActiveDrawer;
+                _cityPanel.OnStatusMessageRequested += msg => ShowToast(msg);
+            }
+            if (_stateSelectorButton != null)
+                _stateSelectorButton.onClick.AddListener(OpenIndiaMapDrawer);
             if (_buildStepActionButton != null) _buildStepActionButton.onClick.AddListener(OnBuildActionClicked);
         }
 
@@ -263,8 +275,49 @@ namespace ScrapRecyclingFactoryTycoon.UI
             }
 
             RefreshBuildOnboardingBanner(d);
+            RefreshStateSelectorPill(d);
             RefreshBoostLabel();
             RefreshGiftLabel();
+        }
+
+        private void RefreshStateSelectorPill(SaveData d)
+        {
+            var spm = StateProgressionManager.Instance;
+            string stateName = "GUJARAT";
+            int done = d != null ? d.stateCompletionCount : 0;
+            int total = 36;
+
+            int tier = 1;
+            if (spm != null)
+            {
+                var st = spm.GetCurrentState();
+                if (st != null && !string.IsNullOrEmpty(st.displayName))
+                {
+                    stateName = st.displayName.ToUpperInvariant();
+                    tier = st.difficultyTier;
+                }
+                done = spm.GetCompletedStateCount();
+                if (spm.TotalStateCount > 0) total = spm.TotalStateCount;
+            }
+
+            if (_stateSelectorNameText != null)
+                _stateSelectorNameText.text = stateName;
+            if (_stateSelectorProgressText != null)
+                _stateSelectorProgressText.text = $"{done}/{total} GREEN  •  TIER {tier}";
+        }
+
+        /// <summary>Opens the India Map drawer directly to the 36-state map view.</summary>
+        public void OpenIndiaMapDrawer()
+        {
+            OnBottomTabSelected?.Invoke("IndiaMap");
+            if (_cityPanel == null) return;
+            if (_activeDrawerPanel != _cityPanel)
+            {
+                CloseActiveDrawer();
+                _activeDrawerPanel = _cityPanel;
+                _cityPanel.Show();
+            }
+            _cityPanel.ShowIndiaMapTab();
         }
 
         private void RefreshBuildOnboardingBanner(SaveData d)
