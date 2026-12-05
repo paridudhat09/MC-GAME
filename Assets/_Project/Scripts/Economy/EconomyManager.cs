@@ -157,6 +157,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             EventBus.OnGreenPointsChanged += OnGreenPointsChanged;
             EventBus.OnStageUnlocked += OnStageChanged;
             EventBus.OnRebirth += OnRebirthHandler;
+            EventBus.OnStateChanged += OnActiveStateChanged;
             EventBus.OnGameStateChanged += OnStateChanged;
         }
 
@@ -165,6 +166,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             EventBus.OnGreenPointsChanged -= OnGreenPointsChanged;
             EventBus.OnStageUnlocked -= OnStageChanged;
             EventBus.OnRebirth -= OnRebirthHandler;
+            EventBus.OnStateChanged -= OnActiveStateChanged;
             EventBus.OnGameStateChanged -= OnStateChanged;
         }
 
@@ -273,12 +275,27 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             return GetOrCreateWorkerEntry(workerId);
         }
 
+        /// <summary>Cost multiplier from the currently active Indian state's difficulty tier (1.0x to 5.0x).</summary>
+        public float GetActiveStateCostMultiplier()
+        {
+            var spm = StateProgressionManager.Instance;
+            return spm != null ? Mathf.Max(1f, spm.GetCurrentCostMultiplier()) : 1.0f;
+        }
+
+        /// <summary>Returns stage unlock cost scaled by the active state's difficulty tier.</summary>
+        public double GetStageUnlockCost(int nextStage)
+        {
+            var stageData = GetStageData(nextStage);
+            double baseCost = stageData != null ? stageData.unlockCost : 1000.0 * Math.Pow(8.0, nextStage - 2);
+            return Math.Ceiling(baseCost * GetActiveStateCostMultiplier());
+        }
+
         public double GetBulkUpgradeCost(string machineId, int count)
         {
             var data = GetMachineData(machineId);
             if (data == null) return 0.0;
             int lvl = GetMachineLevel(machineId);
-            return data.GetBulkUpgradeCost(lvl, count);
+            return Math.Ceiling(data.GetBulkUpgradeCost(lvl, count) * GetActiveStateCostMultiplier());
         }
 
         public int GetMaxAffordableLevels(string machineId)
@@ -287,7 +304,25 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             var gm = GameManager.Instance;
             if (data == null || gm == null || gm.Data == null) return 0;
             if (gm.Data.currentStage < data.unlockStage) return 0;
-            return data.GetMaxAffordableCount(GetMachineLevel(machineId), gm.Data.coins);
+
+            float mult = GetActiveStateCostMultiplier();
+            int lvl = GetMachineLevel(machineId);
+            int remaining = Mathf.Max(0, data.maxLevel - lvl);
+            int est = data.GetMaxAffordableCount(lvl, gm.Data.coins / mult);
+            while (est < remaining && GetBulkUpgradeCost(machineId, est + 1) <= gm.Data.coins)
+                est++;
+            while (est > 0 && GetBulkUpgradeCost(machineId, est) > gm.Data.coins)
+                est--;
+            return est;
+        }
+
+        /// <summary>Returns hire/upgrade cost for a worker scaled by the active state's difficulty tier.</summary>
+        public double GetWorkerActionCost(string workerId)
+        {
+            var data = GetWorkerData(workerId);
+            var entry = GetOrCreateWorkerEntry(workerId);
+            if (data == null || entry == null) return 0.0;
+            return Math.Ceiling(data.GetActionCost(entry.level, entry.unlocked) * GetActiveStateCostMultiplier());
         }
 
         /// <summary>
@@ -313,7 +348,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             if (actualCount <= 0)
                 return false;
 
-            double cost = data.GetBulkUpgradeCost(entry.level, actualCount);
+            double cost = GetBulkUpgradeCost(machineId, actualCount);
             if (!gm.TrySpendCoins(cost))
                 return false;
 
@@ -330,7 +365,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         }
 
         /// <summary>
-        /// Hires (unlocks) or upgrades a worker bot if stage & coins allow.
+        /// Hires (unlocks) or upgrades a worker bot if stage &amp; coins allow.
         /// </summary>
         public bool TryHireOrUpgradeWorker(string workerId)
         {
@@ -346,7 +381,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             if (entry.unlocked && entry.level >= data.maxLevel)
                 return false;
 
-            double cost = data.GetActionCost(entry.level, entry.unlocked);
+            double cost = GetWorkerActionCost(workerId);
             if (!gm.TrySpendCoins(cost))
                 return false;
 
@@ -383,8 +418,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             int nextStage = gm.Data.currentStage + 1;
             if (nextStage > 10) return false;
 
-            var stageData = GetStageData(nextStage);
-            double cost = stageData != null ? stageData.unlockCost : 1000.0 * Math.Pow(8.0, nextStage - 2);
+            double cost = GetStageUnlockCost(nextStage);
             if (!gm.TrySpendCoins(cost))
                 return false;
 
@@ -774,6 +808,7 @@ namespace ScrapRecyclingFactoryTycoon.Economy
         private void OnGreenPointsChanged(int _) => MarkRatesDirtyAndNotify();
         private void OnStageChanged(int _) => MarkRatesDirtyAndNotify();
         private void OnRebirthHandler(int _, int __) => SyncFromSaveData();
+        private void OnActiveStateChanged(string _) => SyncFromSaveData();
         private void OnStateChanged(GameState newState)
         {
             if (newState == GameState.Playing)

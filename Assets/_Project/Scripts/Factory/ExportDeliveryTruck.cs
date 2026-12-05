@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using ScrapRecyclingFactoryTycoon.Core;
+using ScrapRecyclingFactoryTycoon.States;
 using ScrapRecyclingFactoryTycoon.UI;
 
 namespace ScrapRecyclingFactoryTycoon.Factory
@@ -280,7 +281,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             _stateTimer = 0f;
 
             var gm = GameManager.Instance;
-            double dispatchBonus = Math.Max(4.0, Math.Round(_shipmentCoinsAccum * 0.25));
+            double specMult = StateProgressionManager.Instance != null ? StateProgressionManager.Instance.GetSpecialtyExportMultiplier() : 1.0;
+            double dispatchBonus = Math.Max(4.0, Math.Round(_shipmentCoinsAccum * 0.25 * specMult));
             _shipmentCoinsAccum = 0.0;
 
             if (gm != null && gm.Data != null)

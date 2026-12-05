@@ -32,6 +32,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static event Action<int> OnShipmentDispatched;
         public static event Action<int> OnDistrictUpgraded;
         public static event Action<int, int> OnRebirth;
+        public static event Action<string, string> OnStateCompleted;
+        public static event Action<string> OnStateChanged;
         public static event Action OnSettingsChanged;
         public static event Action<int> OnDailyLoginClaimed;
         public static event Action<GameState> OnGameStateChanged;
@@ -51,6 +53,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static void RaiseShipmentDispatched(int totalShipments) => OnShipmentDispatched?.Invoke(totalShipments);
         public static void RaiseDistrictUpgraded(int totalDistrictLevels) => OnDistrictUpgraded?.Invoke(totalDistrictLevels);
         public static void RaiseRebirth(int gainedGp, int totalGp) => OnRebirth?.Invoke(gainedGp, totalGp);
+        public static void RaiseStateCompleted(string completedStateId, string unlockedNextStateId) => OnStateCompleted?.Invoke(completedStateId, unlockedNextStateId);
+        public static void RaiseStateChanged(string activeStateId) => OnStateChanged?.Invoke(activeStateId);
         public static void RaiseSettingsChanged() => OnSettingsChanged?.Invoke();
         public static void RaiseDailyLoginClaimed(int newStreak) => OnDailyLoginClaimed?.Invoke(newStreak);
         public static void RaiseGameStateChanged(GameState state) => OnGameStateChanged?.Invoke(state);
@@ -75,6 +79,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
             OnShipmentDispatched = null;
             OnDistrictUpgraded = null;
             OnRebirth = null;
+            OnStateCompleted = null;
+            OnStateChanged = null;
             OnSettingsChanged = null;
             OnDailyLoginClaimed = null;
             OnGameStateChanged = null;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ScrapRecyclingFactoryTycoon.Core;
+using ScrapRecyclingFactoryTycoon.States;
 
 namespace ScrapRecyclingFactoryTycoon.Economy
 {
@@ -233,7 +234,8 @@ namespace ScrapRecyclingFactoryTycoon.Economy
 
             double rate = EconomyManager.Instance != null ? EconomyManager.Instance.TotalIncomePerSec : 4.0;
             double streakMult = 1.0 + Math.Min(1.5, (GameManager.Instance?.Data?.orderStreak ?? 0) * 0.05);
-            double coins = Math.Max(80.0, Math.Round(rate * tpl.rewardMult * streakMult));
+            double specMult = StateProgressionManager.Instance != null ? StateProgressionManager.Instance.GetSpecialtyExportMultiplier() : 1.0;
+            double coins = Math.Max(80.0, Math.Round(rate * tpl.rewardMult * streakMult * specMult));
             int req = tpl.baseUnits + Math.Min(30, (stage - 1) * 4);
 
             return new BuyerOrderEntry

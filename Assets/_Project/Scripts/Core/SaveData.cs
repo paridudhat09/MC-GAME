@@ -35,16 +35,26 @@ namespace ScrapRecyclingFactoryTycoon.Core
 
     /// <summary>
     /// Serializable per-state progression entry for India Map multi-state system.
-    /// Tracks unlock status, highest stage reached, and lifetime earnings in each state.
+    /// Tracks unlock/completion status and stores a full factory snapshot when switching states.
     /// </summary>
     [Serializable]
     public class StateProgressEntry
     {
         public string stateId;
         public int highestStage;         // 0 = not started, 1-10
-        public bool completed;           // true if highestStage == 10 and state finished
+        public bool completed;           // true if Stage 10 state completion claimed
         public bool unlocked;            // true if player can enter this state
         public double lifetimeCoinsInState;
+
+        // Per-state factory snapshot (M14)
+        public bool hasSnapshot;
+        public int currentStage = 1;
+        public double coins = 500.0;
+        public double lifetimeCoinsThisRun = 500.0;
+        public int starterBuildStep = 0;
+        public bool automationUnlocked = false;
+        public List<LevelEntry> machines = new List<LevelEntry>();
+        public List<LevelEntry> workers = new List<LevelEntry>();
     }
 
     /// <summary>
