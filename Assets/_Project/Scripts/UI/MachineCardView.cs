@@ -100,7 +100,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             }
 
             int buyCount = ResolveBuyCount(buyMode, level, eco);
-            double cost = buyCount > 0 ? _data.GetBulkUpgradeCost(level, buyCount) : 0.0;
+            double cost = buyCount > 0 ? eco.GetBulkUpgradeCost(_data.machineId, buyCount) : 0.0;
             double currOut = _data.GetOutputPerSec(level, interval, mMult);
             double nextOut = buyCount > 0 ? _data.GetOutputPerSec(level + buyCount, interval, mMult) : currOut;
             double deltaOut = Math.Max(0.0, nextOut - currOut);

@@ -122,6 +122,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
             EventBus.OnGreenPointsChanged += OnGreenPointsChanged;
             EventBus.OnIncomeRateChanged += OnIncomeChanged;
             EventBus.OnStageUnlocked += OnStageChanged;
+            EventBus.OnStateCompleted += OnStateCompletedHandler;
+            EventBus.OnStateChanged += OnActiveStateChangedHandler;
             OfflineEarningsManager.OnOfflineEarningsReady += HandleOfflineReady;
             FactoryStarterController.OnStarterProgressionChanged += RefreshAll;
         }
@@ -133,6 +135,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
             EventBus.OnGreenPointsChanged -= OnGreenPointsChanged;
             EventBus.OnIncomeRateChanged -= OnIncomeChanged;
             EventBus.OnStageUnlocked -= OnStageChanged;
+            EventBus.OnStateCompleted -= OnStateCompletedHandler;
+            EventBus.OnStateChanged -= OnActiveStateChangedHandler;
             OfflineEarningsManager.OnOfflineEarningsReady -= HandleOfflineReady;
             FactoryStarterController.OnStarterProgressionChanged -= RefreshAll;
         }
@@ -247,20 +251,30 @@ namespace ScrapRecyclingFactoryTycoon.UI
                 _stageLabelText.text = $"STAGE {d.currentStage}/10 - {stName}";
             }
 
+            double nextStageCost = nextStage != null && eco != null
+                ? eco.GetStageUnlockCost(nextStage.stageNumber)
+                : (nextStage != null ? nextStage.unlockCost : 0.0);
+
             if (_stageFillRect != null)
             {
-                float progress = nextStage != null && nextStage.unlockCost > 0.0
-                    ? Mathf.Clamp01((float)(d.coins / nextStage.unlockCost))
+                float progress = nextStage != null && nextStageCost > 0.0
+                    ? Mathf.Clamp01((float)(d.coins / nextStageCost))
                     : 1f;
                 SetBarFill(_stageFillRect, progress);
             }
 
             if (_nextStageButton != null && _nextStageLabel != null)
             {
+                var spm = StateProgressionManager.Instance;
                 if (nextStage == null)
                 {
                     _nextStageButton.interactable = true;
-                    _nextStageLabel.text = "ECO\nREBIRTH";
+                    if (spm != null && spm.CanCompleteCurrentState())
+                        _nextStageLabel.text = "COMPLETE\nSTATE";
+                    else if (spm != null && spm.GetNextAvailableState() != null)
+                        _nextStageLabel.text = "NEXT\nSTATE";
+                    else
+                        _nextStageLabel.text = "ECO\nREBIRTH";
                 }
                 else if (d.starterBuildStep < 2)
                 {
@@ -269,8 +283,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
                 }
                 else
                 {
-                    _nextStageLabel.text = $"NEXT\n${NumberFormatter.Format(nextStage.unlockCost)}";
-                    _nextStageButton.interactable = d.coins >= nextStage.unlockCost;
+                    _nextStageLabel.text = $"NEXT\n${NumberFormatter.Format(nextStageCost)}";
+                    _nextStageButton.interactable = d.coins >= nextStageCost;
                 }
             }
 
@@ -303,8 +317,16 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_stateSelectorNameText != null)
                 _stateSelectorNameText.text = stateName;
             if (_stateSelectorProgressText != null)
-                _stateSelectorProgressText.text = $"{done}/{total} GREEN  •  TIER {tier}";
+            {
+                bool readyToComplete = spm != null && spm.CanCompleteCurrentState();
+                _stateSelectorProgressText.text = readyToComplete
+                    ? $"COMPLETE READY!  •  {done}/{total}"
+                    : $"{done}/{total} GREEN  •  TIER {tier}";
+            }
         }
+
+        /// <summary>Closes any open bottom drawer cleanly (used before state travel overlays).</summary>
+        public void CloseAllDrawersForTransition() => CloseActiveDrawer();
 
         /// <summary>Opens the India Map drawer directly to the 36-state map view.</summary>
         public void OpenIndiaMapDrawer()
@@ -475,6 +497,19 @@ namespace ScrapRecyclingFactoryTycoon.UI
             int currentStage = GameManager.Instance != null && GameManager.Instance.Data != null ? GameManager.Instance.Data.currentStage : 1;
             if (currentStage >= 10)
             {
+                var spm = StateProgressionManager.Instance;
+                if (spm != null && spm.CanCompleteCurrentState())
+                {
+                    spm.TryCompleteCurrentState();
+                    RefreshAll();
+                    return;
+                }
+                var nextState = spm != null ? spm.GetNextAvailableState() : null;
+                if (nextState != null && StateTransitionDirector.Instance != null)
+                {
+                    StateTransitionDirector.Instance.BeginTransitionToState(nextState.stateId);
+                    return;
+                }
                 OpenRebirthPopup();
                 return;
             }
@@ -482,7 +517,9 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (EconomyManager.Instance.TryUnlockNextStage())
             {
                 int stage = GameManager.Instance != null && GameManager.Instance.Data != null ? GameManager.Instance.Data.currentStage : 1;
-                ShowToast($"Stage {stage} Unlocked!");
+                ShowToast(stage >= 10
+                    ? "Stage 10 Reached! Tap COMPLETE STATE when ready!"
+                    : $"Stage {stage} Unlocked!");
             }
             else
             {
@@ -577,5 +614,11 @@ namespace ScrapRecyclingFactoryTycoon.UI
         private void OnGreenPointsChanged(int _) => RefreshAll();
         private void OnIncomeChanged(double _) => RefreshAll();
         private void OnStageChanged(int _) => RefreshAll();
+        private void OnStateCompletedHandler(string _, string __) => RefreshAll();
+        private void OnActiveStateChangedHandler(string _)
+        {
+            CloseActiveDrawer();
+            RefreshAll();
+        }
     }
 }

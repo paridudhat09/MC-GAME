@@ -121,7 +121,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_speedFillRect != null)
                 SetBarFill(_speedFillRect, unlocked ? Mathf.Clamp01((spd - 1.5f) / 14f) : 0.04f);
 
-            double cost = _data.GetActionCost(level, unlocked);
+            double cost = eco.GetWorkerActionCost(_data.workerId);
             bool canAfford = d.coins >= cost;
             bool canPress = stageUnlocked && starterReady && !isMax && canAfford;
 

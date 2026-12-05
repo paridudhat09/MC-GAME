@@ -284,17 +284,14 @@ namespace ScrapRecyclingFactoryTycoon.UI
                 return;
             }
 
-            if (spm.IsStateCompleted(stateId))
+            if (spm.IsStateUnlocked(stateId) || spm.IsStateCompleted(stateId))
             {
                 _detailPopup?.Hide();
-                OnStateActionNotification?.Invoke($"{state.displayName} already GREEN! Passive +{NumberFormatter.FormatCurrency(state.passiveIncomePerSec)}/s active.");
-                return;
-            }
-
-            if (spm.IsStateUnlocked(stateId))
-            {
-                _detailPopup?.Hide();
-                OnStateActionNotification?.Invoke($"Selected {state.displayName}! State transition launches in M14.");
+                OnReturnToFactoryRequested?.Invoke(stateId);
+                if (StateTransitionDirector.Instance != null)
+                    StateTransitionDirector.Instance.BeginTransitionToState(stateId);
+                else
+                    spm.TryTransitionToState(stateId);
                 return;
             }
 
