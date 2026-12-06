@@ -1636,9 +1636,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.Core.AudioManager
   _musicSource: {fileID: 0}
   _sfxSource: {fileID: 0}
-  _defaultMusicClip: {fileID: 0}
-  _defaultClickClip: {fileID: 0}
-  _sfxCues: []
+  _defaultMusicClip: {fileID: 8300000, guid: 3ed1e6d7f0a0cc040a78ebdb3feeeca5, type: 3}
+  _victoryMusicClip: {fileID: 8300000, guid: 72e7ec893e0eaa04aa114b8725bbfe80, type: 3}
+  _defaultClickClip: {fileID: 8300000, guid: a8167634528440c41a1b648185e5fd51, type: 3}
+  _sfxCues:
+  - cueName: click
+    clip: {fileID: 8300000, guid: a8167634528440c41a1b648185e5fd51, type: 3}
+  - cueName: collect
+    clip: {fileID: 8300000, guid: da72facaa9a1d12458fba69504f0feb8, type: 3}
+  - cueName: upgrade
+    clip: {fileID: 8300000, guid: cc6319821bba6f74e939cbea1d2fd095, type: 3}
+  - cueName: stage_unlock
+    clip: {fileID: 8300000, guid: be5e5894a42d00146991f2995144810b, type: 3}
+  - cueName: truck_horn
+    clip: {fileID: 8300000, guid: 9cd0956622270514f8080c76a31f9774, type: 3}
+  - cueName: pack_stamp
+    clip: {fileID: 8300000, guid: 2ebc17e1598ff2440b0f028a47e0952c, type: 3}
 --- !u!4 &1886765756
 Transform:
   m_ObjectHideFlags: 0
