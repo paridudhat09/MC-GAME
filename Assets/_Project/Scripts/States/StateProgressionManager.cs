@@ -141,6 +141,13 @@ namespace ScrapRecyclingFactoryTycoon.States
                 current.unlocked = true;
                 current.highestStage = Math.Max(current.highestStage, Math.Max(1, gm.Data.currentStage));
             }
+
+            RecalculateCompletionCount();
+            if (IsAllIndiaGreen())
+            {
+                gm.Data.greenIndiaCompleted = true;
+                gm.Data.greenScore = 100f;
+            }
         }
 
         // ──────────────── Lookups ────────────────
@@ -365,9 +372,12 @@ namespace ScrapRecyclingFactoryTycoon.States
             entry.highestStage = 10;
             SnapshotActiveStateToSave();
 
-            gm.Data.stateCompletionCount++;
             gm.Data.stateMasteryPoints++;
-            gm.Data.greenScore = Mathf.Min(100f, gm.Data.greenScore + 5f);
+            RecalculateCompletionCount();
+            bool allGreen = IsAllIndiaGreen();
+            gm.Data.greenScore = allGreen ? 100f : Mathf.Min(100f, gm.Data.greenScore + 5f);
+            if (allGreen)
+                gm.Data.greenIndiaCompleted = true;
 
             string completedId = gm.Data.currentStateId;
             string unlockedNextId = null;
@@ -389,10 +399,13 @@ namespace ScrapRecyclingFactoryTycoon.States
                 }
             }
 
+            TrophyManager.Instance?.EvaluateAndAwardTrophies(true);
             ScrapRecyclingFactoryTycoon.Economy.EconomyManager.Instance?.SyncFromSaveData();
             gm.SaveNow();
             EventBus.RaiseGreenScoreChanged(gm.Data.greenScore);
             EventBus.RaiseStateCompleted(completedId, unlockedNextId);
+            if (allGreen)
+                EventBus.RaiseGreenIndiaCompleted();
             return true;
         }
 
@@ -490,11 +503,105 @@ namespace ScrapRecyclingFactoryTycoon.States
             return null;
         }
 
+        // ──────────────── New Game+ (M15) ────────────────
+
+        public int GetNewGamePlusLevel()
+        {
+            var gm = GameManager.Instance;
+            return gm != null && gm.Data != null ? Math.Max(0, gm.Data.newGamePlusLevel) : 0;
+        }
+
+        /// <summary>Cost difficulty multiplier for New Game+ cycles (2x per NG+ level).</summary>
+        public float GetNewGamePlusCostMultiplier()
+        {
+            int level = GetNewGamePlusLevel();
+            return level <= 0 ? 1f : Mathf.Pow(2f, level);
+        }
+
+        /// <summary>Income and export reward boost for New Game+ cycles (+150% per NG+ level).</summary>
+        public float GetNewGamePlusRewardMultiplier()
+        {
+            int level = GetNewGamePlusLevel();
+            return level <= 0 ? 1f : 1f + level * 1.5f;
+        }
+
+        /// <summary>
+        /// Restarts all 36 states from Gujarat Stage 1 at higher difficulty &amp; rewards
+        /// while permanently preserving Rebirth GP, State Mastery, Skins &amp; Trophies.
+        /// </summary>
+        public bool StartNewGamePlus()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.Data == null) return false;
+
+            gm.Data.newGamePlusLevel = Math.Max(0, gm.Data.newGamePlusLevel) + 1;
+            gm.Data.greenIndiaCompleted = false;
+            gm.Data.stateCompletionCount = 0;
+            gm.Data.greenScore = 5f;
+            gm.Data.currentStateId = StarterStateId;
+            gm.Data.currentStage = 1;
+            gm.Data.coins = 500.0;
+            gm.Data.lifetimeCoinsThisRun = 500.0;
+            gm.Data.starterBuildStep = 0;
+            gm.Data.automationUnlocked = false;
+            gm.Data.machines = new List<LevelEntry>();
+            gm.Data.workers = new List<LevelEntry>();
+            gm.Data.activeOrders = new List<BuyerOrderEntry>();
+
+            if (gm.Data.stateProgress == null)
+                gm.Data.stateProgress = new List<StateProgressEntry>();
+            gm.Data.stateProgress.Clear();
+
+            var starter = GetOrCreateStateEntry(StarterStateId);
+            if (starter != null)
+            {
+                starter.unlocked = true;
+                starter.completed = false;
+                starter.highestStage = 1;
+                starter.hasSnapshot = false;
+                starter.currentStage = 1;
+                starter.coins = 500.0;
+                starter.lifetimeCoinsThisRun = 500.0;
+                starter.starterBuildStep = 0;
+                starter.automationUnlocked = false;
+            }
+
+            ScrapRecyclingFactoryTycoon.Economy.EconomyManager.Instance?.SyncFromSaveData();
+            TrophyManager.Instance?.SyncFromSaveData();
+            AudioManager.Instance?.PlayDefaultMusic();
+            gm.SaveNow();
+
+            EventBus.RaiseCoinsChanged(gm.Data.coins, 0);
+            EventBus.RaiseStageUnlocked(1);
+            EventBus.RaiseGreenScoreChanged(gm.Data.greenScore);
+            EventBus.RaiseStateChanged(StarterStateId);
+            EventBus.RaiseNewGamePlusStarted(gm.Data.newGamePlusLevel);
+            return true;
+        }
+
+        private void RecalculateCompletionCount()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.Data == null || gm.Data.stateProgress == null) return;
+
+            int count = 0;
+            for (int i = 0; i < gm.Data.stateProgress.Count; i++)
+            {
+                var e = gm.Data.stateProgress[i];
+                if (e != null && e.completed && (_stateMap.Count == 0 || _stateMap.ContainsKey(e.stateId)))
+                    count++;
+            }
+            gm.Data.stateCompletionCount = count;
+        }
+
         // ──────────────── Trophy Checks ────────────────
 
         /// <summary>Returns trophy tier: 0=none, 1=Bronze(10), 2=Silver(20), 3=Gold(30), 4=Diamond(36).</summary>
         public int GetTrophyTier()
         {
+            if (TrophyManager.Instance != null)
+                return TrophyManager.Instance.GetHighestTier();
+
             int count = GetCompletedStateCount();
             if (count >= TotalStateCount && TotalStateCount > 0) return 4; // Diamond
             if (count >= 30) return 3; // Gold
@@ -505,12 +612,15 @@ namespace ScrapRecyclingFactoryTycoon.States
 
         public string GetTrophyName()
         {
+            if (TrophyManager.Instance != null)
+                return TrophyManager.Instance.GetHighestTrophyName();
+
             switch (GetTrophyTier())
             {
-                case 1: return "🥉 Bronze Recycler";
-                case 2: return "🥈 Silver Recycler";
-                case 3: return "🥇 Gold Recycler";
-                case 4: return "💎 Master Recycler of India";
+                case 1: return "Bronze Recycler";
+                case 2: return "Silver Recycler";
+                case 3: return "Gold Recycler";
+                case 4: return "Master Recycler of India";
                 default: return "";
             }
         }

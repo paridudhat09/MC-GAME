@@ -234,7 +234,8 @@ namespace ScrapRecyclingFactoryTycoon.Economy
 
             double rate = EconomyManager.Instance != null ? EconomyManager.Instance.TotalIncomePerSec : 4.0;
             double streakMult = 1.0 + Math.Min(1.5, (GameManager.Instance?.Data?.orderStreak ?? 0) * 0.05);
-            double specMult = StateProgressionManager.Instance != null ? StateProgressionManager.Instance.GetSpecialtyExportMultiplier() : 1.0;
+            var spm = StateProgressionManager.Instance;
+            double specMult = spm != null ? spm.GetSpecialtyExportMultiplier() * spm.GetNewGamePlusRewardMultiplier() : 1.0;
             double coins = Math.Max(80.0, Math.Round(rate * tpl.rewardMult * streakMult * specMult));
             int req = tpl.baseUnits + Math.Min(30, (stage - 1) * 4);
 

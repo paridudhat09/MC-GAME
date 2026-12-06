@@ -275,11 +275,13 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             return GetOrCreateWorkerEntry(workerId);
         }
 
-        /// <summary>Cost multiplier from the currently active Indian state's difficulty tier (1.0x to 5.0x).</summary>
+        /// <summary>Cost multiplier from active Indian state's tier and New Game+ difficulty (1.0x baseline).</summary>
         public float GetActiveStateCostMultiplier()
         {
             var spm = StateProgressionManager.Instance;
-            return spm != null ? Mathf.Max(1f, spm.GetCurrentCostMultiplier()) : 1.0f;
+            float baseMult = spm != null ? Mathf.Max(1f, spm.GetCurrentCostMultiplier()) : 1.0f;
+            float ngPlusMult = spm != null ? Mathf.Max(1f, spm.GetNewGamePlusCostMultiplier()) : 1.0f;
+            return baseMult * ngPlusMult;
         }
 
         /// <summary>Returns stage unlock cost scaled by the active state's difficulty tier.</summary>
@@ -584,19 +586,21 @@ namespace ScrapRecyclingFactoryTycoon.Economy
             double rebirthMult = GetRebirthIncomeMultiplier();
             double cityMult = GetCityIncomeMultiplier();
 
-            // M12: State difficulty income multiplier, mastery & passive income from completed states
+            // M12/M15: State difficulty income multiplier, mastery, NG+ bonus & passive income from completed states
             double stateIncomeMult = 1.0;
             double stateMasteryMult = 1.0;
             double statePassiveIncome = 0.0;
+            double ngPlusRewardMult = 1.0;
             var spm = StateProgressionManager.Instance;
             if (spm != null)
             {
                 stateIncomeMult = spm.GetCurrentIncomeMultiplier();
                 stateMasteryMult = spm.GetStateMasteryMultiplier();
                 statePassiveIncome = spm.GetCompletedStatesPassiveIncome();
+                ngPlusRewardMult = spm.GetNewGamePlusRewardMultiplier();
             }
 
-            _cachedBaseIncomePerSec = (machineSum * workerMult * stageMult * rebirthMult * cityMult * stateIncomeMult * stateMasteryMult) + statePassiveIncome;
+            _cachedBaseIncomePerSec = (machineSum * workerMult * stageMult * rebirthMult * cityMult * stateIncomeMult * stateMasteryMult * ngPlusRewardMult) + (statePassiveIncome * ngPlusRewardMult);
 
             float boostMult = _config != null ? _config.temporaryBoostMultiplier : 2.0f;
             _cachedTotalIncomePerSec = _cachedBaseIncomePerSec * (Is2xBoostActive ? boostMult : 1.0);
