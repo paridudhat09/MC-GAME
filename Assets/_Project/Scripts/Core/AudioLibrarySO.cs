@@ -11,6 +11,7 @@ namespace ScrapRecyclingFactoryTycoon.Core
     public class AudioLibrarySO : ScriptableObject
     {
         public AudioClip defaultMusic;
+        public AudioClip victoryMusic;
         public AudioClip defaultClick;
         public List<AudioManager.NamedClip> sfxCues = new List<AudioManager.NamedClip>();
     }

@@ -64,6 +64,16 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             EmitBurst(worldPos, new Color(1f, 0.85f, 0.24f, 1f), 10, 0.30f, 0.75f, 4.0f);
         }
 
+        /// <summary>
+        /// Emits a celebratory Indian tricolor (Saffron, White, Green) confetti burst for M15 Green India finale.
+        /// </summary>
+        public void PlayTricolorConfettiBurst(Vector3 worldPos)
+        {
+            EmitBurst(worldPos, new Color(1.00f, 0.60f, 0.20f, 1f), 16, 0.40f, 1.05f, 5.2f); // Saffron
+            EmitBurst(worldPos, new Color(0.98f, 0.99f, 1.00f, 1f), 14, 0.36f, 1.00f, 4.9f); // White
+            EmitBurst(worldPos, new Color(0.08f, 0.58f, 0.16f, 1f), 16, 0.40f, 1.05f, 5.2f); // Green
+        }
+
         private void EmitBurst(Vector3 worldPos, Color color, int count, float startSize, float lifetime, float speed)
         {
             if (_burstPs == null) return;

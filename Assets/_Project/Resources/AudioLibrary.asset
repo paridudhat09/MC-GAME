@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: AudioLibrary
   m_EditorClassIdentifier: Assembly-CSharp::ScrapRecyclingFactoryTycoon.Core.AudioLibrarySO
   defaultMusic: {fileID: 8300000, guid: 3ed1e6d7f0a0cc040a78ebdb3feeeca5, type: 3}
+  victoryMusic: {fileID: 8300000, guid: 72e7ec893e0eaa04aa114b8725bbfe80, type: 3}
   defaultClick: {fileID: 8300000, guid: a8167634528440c41a1b648185e5fd51, type: 3}
   sfxCues:
   - cueName: click

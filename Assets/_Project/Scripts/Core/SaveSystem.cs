@@ -224,6 +224,16 @@ namespace ScrapRecyclingFactoryTycoon.Core
                 data.equippedSkin = "default";
             data.currentStage = Math.Max(1, data.currentStage);
             data.playerLevel = Math.Max(1, data.playerLevel);
+            data.trophyTier = Math.Max(0, Math.Min(4, data.trophyTier));
+            data.newGamePlusLevel = Math.Max(0, data.newGamePlusLevel);
+            if (data.trophyTier >= 1) data.bronzeTrophyEarned = true;
+            if (data.trophyTier >= 2) data.silverTrophyEarned = true;
+            if (data.trophyTier >= 3) data.goldTrophyEarned = true;
+            if (data.trophyTier >= 4 || data.greenIndiaCompleted)
+            {
+                data.diamondTrophyEarned = true;
+                data.trophyTier = 4;
+            }
             data.version = SaveData.CurrentSchemaVersion;
             return data;
         }

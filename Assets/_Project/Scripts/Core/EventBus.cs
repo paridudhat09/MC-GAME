@@ -34,6 +34,9 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static event Action<int, int> OnRebirth;
         public static event Action<string, string> OnStateCompleted;
         public static event Action<string> OnStateChanged;
+        public static event Action<int, string> OnTrophyEarned;
+        public static event Action OnGreenIndiaCompleted;
+        public static event Action<int> OnNewGamePlusStarted;
         public static event Action OnSettingsChanged;
         public static event Action<int> OnDailyLoginClaimed;
         public static event Action<GameState> OnGameStateChanged;
@@ -55,6 +58,9 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public static void RaiseRebirth(int gainedGp, int totalGp) => OnRebirth?.Invoke(gainedGp, totalGp);
         public static void RaiseStateCompleted(string completedStateId, string unlockedNextStateId) => OnStateCompleted?.Invoke(completedStateId, unlockedNextStateId);
         public static void RaiseStateChanged(string activeStateId) => OnStateChanged?.Invoke(activeStateId);
+        public static void RaiseTrophyEarned(int tier, string trophyTitle) => OnTrophyEarned?.Invoke(tier, trophyTitle);
+        public static void RaiseGreenIndiaCompleted() => OnGreenIndiaCompleted?.Invoke();
+        public static void RaiseNewGamePlusStarted(int newGamePlusLevel) => OnNewGamePlusStarted?.Invoke(newGamePlusLevel);
         public static void RaiseSettingsChanged() => OnSettingsChanged?.Invoke();
         public static void RaiseDailyLoginClaimed(int newStreak) => OnDailyLoginClaimed?.Invoke(newStreak);
         public static void RaiseGameStateChanged(GameState state) => OnGameStateChanged?.Invoke(state);
@@ -81,6 +87,9 @@ namespace ScrapRecyclingFactoryTycoon.Core
             OnRebirth = null;
             OnStateCompleted = null;
             OnStateChanged = null;
+            OnTrophyEarned = null;
+            OnGreenIndiaCompleted = null;
+            OnNewGamePlusStarted = null;
             OnSettingsChanged = null;
             OnDailyLoginClaimed = null;
             OnGameStateChanged = null;

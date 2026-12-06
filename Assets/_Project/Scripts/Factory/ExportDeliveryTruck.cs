@@ -281,7 +281,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
             _stateTimer = 0f;
 
             var gm = GameManager.Instance;
-            double specMult = StateProgressionManager.Instance != null ? StateProgressionManager.Instance.GetSpecialtyExportMultiplier() : 1.0;
+            var spm = StateProgressionManager.Instance;
+            double specMult = spm != null ? spm.GetSpecialtyExportMultiplier() * spm.GetNewGamePlusRewardMultiplier() : 1.0;
             double dispatchBonus = Math.Max(4.0, Math.Round(_shipmentCoinsAccum * 0.25 * specMult));
             _shipmentCoinsAccum = 0.0;
 

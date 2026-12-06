@@ -121,6 +121,15 @@ namespace ScrapRecyclingFactoryTycoon.Core
         public int stateMasteryPoints = 0;
         public List<StateProgressEntry> stateProgress = new List<StateProgressEntry>();
 
+        // Green India Finale & Trophies (M15)
+        public bool greenIndiaCompleted = false;
+        public int trophyTier = 0;               // 0=None, 1=Bronze(10), 2=Silver(20), 3=Gold(30), 4=Diamond(36)
+        public bool bronzeTrophyEarned = false;
+        public bool silverTrophyEarned = false;
+        public bool goldTrophyEarned = false;
+        public bool diamondTrophyEarned = false;
+        public int newGamePlusLevel = 0;         // 0=Normal, 1+=New Game+ (2x difficulty & boosted rewards)
+
         // Onboarding & Automation Progression
         public bool adsRemoved = false;
         public bool starterPackClaimed = false;

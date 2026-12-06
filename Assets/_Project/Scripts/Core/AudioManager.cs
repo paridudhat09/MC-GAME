@@ -25,6 +25,7 @@ namespace ScrapRecyclingFactoryTycoon.Core
 
         [Header("Cue Library")]
         [SerializeField] private AudioClip _defaultMusicClip;
+        [SerializeField] private AudioClip _victoryMusicClip;
         [SerializeField] private AudioClip _defaultClickClip;
         [SerializeField] private List<NamedClip> _sfxCues = new List<NamedClip>();
 
@@ -32,8 +33,10 @@ namespace ScrapRecyclingFactoryTycoon.Core
         private readonly Dictionary<string, float> _cueLastPlayedTime = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
 
         public bool HasMusicClip => _defaultMusicClip != null;
+        public AudioClip VictoryMusicClip => _victoryMusicClip;
         public int CueCount => _cueLookup.Count;
         public bool IsMusicPlaying => _musicSource != null && _musicSource.isPlaying;
+        public bool IsPlayingVictoryMusic => _musicSource != null && _victoryMusicClip != null && _musicSource.clip == _victoryMusicClip && _musicSource.isPlaying;
 
         private void Awake()
         {
@@ -140,6 +143,27 @@ namespace ScrapRecyclingFactoryTycoon.Core
         }
 
         /// <summary>
+        /// Switches BGM cleanly to the celebratory Green India victory track (M15).
+        /// </summary>
+        public void PlayVictoryMusic()
+        {
+            LoadFallbackLibraryIfNeeded();
+            if (_victoryMusicClip != null)
+                PlayMusic(_victoryMusicClip);
+            PlayCue("stage_unlock");
+        }
+
+        /// <summary>
+        /// Restores the primary factory groove background music loop.
+        /// </summary>
+        public void PlayDefaultMusic()
+        {
+            LoadFallbackLibraryIfNeeded();
+            if (_defaultMusicClip != null)
+                PlayMusic(_defaultMusicClip);
+        }
+
+        /// <summary>
         /// Triggers mobile haptic feedback when vibration is enabled in settings.
         /// </summary>
         public void TriggerHaptic()
@@ -177,7 +201,7 @@ namespace ScrapRecyclingFactoryTycoon.Core
 
         private void LoadFallbackLibraryIfNeeded()
         {
-            if (_defaultMusicClip != null && _sfxCues.Count > 0)
+            if (_defaultMusicClip != null && _victoryMusicClip != null && _sfxCues.Count > 0)
                 return;
 
             var lib = Resources.Load<AudioLibrarySO>("AudioLibrary");
@@ -185,6 +209,8 @@ namespace ScrapRecyclingFactoryTycoon.Core
 
             if (_defaultMusicClip == null)
                 _defaultMusicClip = lib.defaultMusic;
+            if (_victoryMusicClip == null)
+                _victoryMusicClip = lib.victoryMusic;
             if (_defaultClickClip == null)
                 _defaultClickClip = lib.defaultClick;
             if ((_sfxCues == null || _sfxCues.Count == 0) && lib.sfxCues != null && lib.sfxCues.Count > 0)
