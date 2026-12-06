@@ -55,6 +55,13 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private Sprite _goldBtnSprite;
         [SerializeField] private Sprite _grayBtnSprite;
 
+        [Header("M15 Trophies & Green India Finale")]
+        [SerializeField] private TMP_Text _trophySummaryText;
+        [SerializeField] private UnityEngine.UI.Image[] _trophyIcons;
+        [SerializeField] private UnityEngine.UI.Image[] _trophySlotBgs;
+        [SerializeField] private TMP_Text[] _trophySlotLabels;
+        [SerializeField] private UnityEngine.UI.Button _finaleButton;
+
         private const float MinZoom = 1.0f;
         private const float MaxZoom = 3.0f;
 
@@ -82,18 +89,29 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_zoomOutButton != null) _zoomOutButton.onClick.AddListener(() => AdjustZoom(-0.35f));
             if (_zoomResetButton != null) _zoomResetButton.onClick.AddListener(ResetZoomAndPan);
             if (_locateActiveButton != null) _locateActiveButton.onClick.AddListener(FocusOnActiveState);
+            if (_finaleButton != null)
+                _finaleButton.onClick.AddListener(() => GreenIndiaCelebration.Instance?.ShowCelebration());
         }
 
         private void OnEnable()
         {
             EnhancedTouchSupport.Enable();
+            EventBus.OnTrophyEarned += OnTrophyChanged;
+            EventBus.OnGreenIndiaCompleted += RefreshAll;
+            EventBus.OnNewGamePlusStarted += OnNgPlusStarted;
             RefreshAll();
         }
 
         private void OnDisable()
         {
             _prevPinchDist = -1f;
+            EventBus.OnTrophyEarned -= OnTrophyChanged;
+            EventBus.OnGreenIndiaCompleted -= RefreshAll;
+            EventBus.OnNewGamePlusStarted -= OnNgPlusStarted;
         }
+
+        private void OnTrophyChanged(int _, string __) => RefreshAll();
+        private void OnNgPlusStarted(int _) => RefreshAll();
 
         private void Update()
         {
@@ -101,6 +119,16 @@ namespace ScrapRecyclingFactoryTycoon.UI
             {
                 _prevPinchDist = -1f;
                 return;
+            }
+
+            // Full Green India Finale glowing aura when all 36 states are complete (M15)
+            if (_mapGreenOverlayImage != null && StateProgressionManager.Instance != null && StateProgressionManager.Instance.IsAllIndiaGreen())
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.8f);
+                _mapGreenOverlayImage.color = Color.Lerp(
+                    new Color(0.85f, 1.00f, 0.90f, 0.90f),
+                    new Color(0.58f, 1.00f, 0.72f, 1.00f),
+                    pulse);
             }
 
             // Pinch-to-zoom using Input System EnhancedTouch (no legacy Input API)
@@ -182,6 +210,49 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
             SetViewMode(_isListView);
             UpdateZoomLabel();
+            RefreshTrophyBar(spm);
+        }
+
+        private void RefreshTrophyBar(StateProgressionManager spm)
+        {
+            var tm = TrophyManager.Instance;
+            int[] reqs = { TrophyManager.BronzeThreshold, TrophyManager.SilverThreshold, TrophyManager.GoldThreshold, TrophyManager.DiamondThreshold };
+
+            if (_trophyIcons != null)
+            {
+                for (int i = 0; i < _trophyIcons.Length && i < 4; i++)
+                {
+                    int tier = i + 1;
+                    bool earned = tm != null ? tm.HasTrophy(tier) : (spm != null && spm.GetCompletedStateCount() >= reqs[i]);
+                    if (_trophyIcons[i] != null)
+                    {
+                        Color col = TrophyManager.GetTrophyColor(tier);
+                        _trophyIcons[i].color = earned ? col : new Color(0.32f, 0.37f, 0.44f, 0.55f);
+                    }
+                    if (_trophySlotBgs != null && i < _trophySlotBgs.Length && _trophySlotBgs[i] != null)
+                    {
+                        _trophySlotBgs[i].color = earned
+                            ? new Color(0.14f, 0.32f, 0.24f, 0.96f)
+                            : new Color(0.10f, 0.14f, 0.22f, 0.90f);
+                    }
+                    if (_trophySlotLabels != null && i < _trophySlotLabels.Length && _trophySlotLabels[i] != null)
+                    {
+                        _trophySlotLabels[i].text = $"{reqs[i]}\n{TrophyManager.GetTrophyShortBadge(tier)}";
+                        _trophySlotLabels[i].color = earned ? Color.white : new Color(0.62f, 0.68f, 0.78f, 0.85f);
+                    }
+                }
+            }
+
+            if (_trophySummaryText != null)
+            {
+                int ng = spm != null ? spm.GetNewGamePlusLevel() : 0;
+                string prefix = ng > 0 ? $"<color=#FFD166>NG+{ng}</color>  •  " : "";
+                string milestone = tm != null ? tm.GetNextMilestoneText() : $"STATES: {spm?.GetCompletedStateCount() ?? 0}/36";
+                _trophySummaryText.text = prefix + milestone;
+            }
+
+            if (_finaleButton != null)
+                _finaleButton.gameObject.SetActive(spm != null && spm.IsAllIndiaGreen());
         }
 
         /// <summary>Switches between interactive India Map mode and scrollable 36-State List mode.</summary>

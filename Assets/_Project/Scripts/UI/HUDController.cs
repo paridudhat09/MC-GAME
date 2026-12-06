@@ -124,6 +124,9 @@ namespace ScrapRecyclingFactoryTycoon.UI
             EventBus.OnStageUnlocked += OnStageChanged;
             EventBus.OnStateCompleted += OnStateCompletedHandler;
             EventBus.OnStateChanged += OnActiveStateChangedHandler;
+            EventBus.OnTrophyEarned += OnTrophyEarnedHandler;
+            EventBus.OnGreenIndiaCompleted += OnGreenIndiaCompletedHandler;
+            EventBus.OnNewGamePlusStarted += OnNewGamePlusStartedHandler;
             OfflineEarningsManager.OnOfflineEarningsReady += HandleOfflineReady;
             FactoryStarterController.OnStarterProgressionChanged += RefreshAll;
         }
@@ -137,6 +140,9 @@ namespace ScrapRecyclingFactoryTycoon.UI
             EventBus.OnStageUnlocked -= OnStageChanged;
             EventBus.OnStateCompleted -= OnStateCompletedHandler;
             EventBus.OnStateChanged -= OnActiveStateChangedHandler;
+            EventBus.OnTrophyEarned -= OnTrophyEarnedHandler;
+            EventBus.OnGreenIndiaCompleted -= OnGreenIndiaCompletedHandler;
+            EventBus.OnNewGamePlusStarted -= OnNewGamePlusStartedHandler;
             OfflineEarningsManager.OnOfflineEarningsReady -= HandleOfflineReady;
             FactoryStarterController.OnStarterProgressionChanged -= RefreshAll;
         }
@@ -319,9 +325,16 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_stateSelectorProgressText != null)
             {
                 bool readyToComplete = spm != null && spm.CanCompleteCurrentState();
-                _stateSelectorProgressText.text = readyToComplete
-                    ? $"COMPLETE READY!  •  {done}/{total}"
-                    : $"{done}/{total} GREEN  •  TIER {tier}";
+                bool allGreen = spm != null && spm.IsAllIndiaGreen();
+                int ng = spm != null ? spm.GetNewGamePlusLevel() : 0;
+                string ngTag = ng > 0 ? $"  •  NG+{ng}" : "";
+
+                if (allGreen)
+                    _stateSelectorProgressText.text = $"100% GREEN! ({done}/{total}){ngTag}";
+                else if (readyToComplete)
+                    _stateSelectorProgressText.text = $"COMPLETE READY!  •  {done}/{total}";
+                else
+                    _stateSelectorProgressText.text = $"{done}/{total} GREEN  •  TIER {tier}{ngTag}";
             }
         }
 
@@ -615,6 +628,17 @@ namespace ScrapRecyclingFactoryTycoon.UI
         private void OnIncomeChanged(double _) => RefreshAll();
         private void OnStageChanged(int _) => RefreshAll();
         private void OnStateCompletedHandler(string _, string __) => RefreshAll();
+        private void OnTrophyEarnedHandler(int _, string trophyTitle)
+        {
+            ShowToast($"TROPHY UNLOCKED: {trophyTitle}!", 3.2f);
+            RefreshAll();
+        }
+        private void OnGreenIndiaCompletedHandler() => RefreshAll();
+        private void OnNewGamePlusStartedHandler(int _)
+        {
+            CloseActiveDrawer();
+            RefreshAll();
+        }
         private void OnActiveStateChangedHandler(string _)
         {
             CloseActiveDrawer();

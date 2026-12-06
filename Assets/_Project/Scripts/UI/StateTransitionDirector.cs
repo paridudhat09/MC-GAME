@@ -82,12 +82,14 @@ namespace ScrapRecyclingFactoryTycoon.UI
         {
             EventBus.OnStateCompleted += HandleStateCompleted;
             EventBus.OnStateChanged += HandleStateChanged;
+            EventBus.OnNewGamePlusStarted += HandleNewGamePlusStarted;
         }
 
         private void OnDisable()
         {
             EventBus.OnStateCompleted -= HandleStateCompleted;
             EventBus.OnStateChanged -= HandleStateChanged;
+            EventBus.OnNewGamePlusStarted -= HandleNewGamePlusStarted;
         }
 
         private void Start()
@@ -345,6 +347,10 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
         private void HandleStateCompleted(string completedId, string unlockedNextId)
         {
+            var spm = StateProgressionManager.Instance;
+            if (spm != null && spm.IsAllIndiaGreen())
+                return;
+
             ShowCompletionCelebration(completedId, unlockedNextId);
         }
 
@@ -352,6 +358,15 @@ namespace ScrapRecyclingFactoryTycoon.UI
         {
             if (!_isTransitioning)
                 ApplyStateVisualAccent(StateProgressionManager.Instance?.GetState(newStateId));
+        }
+
+        private void HandleNewGamePlusStarted(int ngPlusLevel)
+        {
+            var active = StateProgressionManager.Instance?.GetCurrentState();
+            SyncFactorySceneForState(active);
+            CloseOverlay();
+            if (_hud != null)
+                _hud.ShowToast($"NEW GAME+ {ngPlusLevel} STARTED! 2x Difficulty & +{(int)(ngPlusLevel * 150)}% Rewards!", 3.0f);
         }
 
         private void ApplyStateVisualAccent(IndianStateSO state)
