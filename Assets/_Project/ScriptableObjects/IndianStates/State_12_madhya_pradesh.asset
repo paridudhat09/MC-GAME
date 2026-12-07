@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "Central India's mining belt \u2014 quarry rubble & mineral tailings."
   unlockOrder: 12
   difficultyTier: 3
-  costMultiplier: 2.5
-  incomeMultiplier: 1.6
+  costMultiplier: 2.85
+  incomeMultiplier: 1.77
   specialtyBonusPercent: 13
   passiveIncomePerSec: 2.8
   mapPosition: {x: 0.35, y: 0.5}

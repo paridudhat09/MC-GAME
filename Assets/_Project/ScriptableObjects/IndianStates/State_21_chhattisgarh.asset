@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Bhilai steel plant & coal power station fly ash processing.
   unlockOrder: 21
   difficultyTier: 4
-  costMultiplier: 3.5
-  incomeMultiplier: 2
+  costMultiplier: 4.3
+  incomeMultiplier: 2.36
   specialtyBonusPercent: 17
   passiveIncomePerSec: 5.2
   mapPosition: {x: 0.47, y: 0.44}

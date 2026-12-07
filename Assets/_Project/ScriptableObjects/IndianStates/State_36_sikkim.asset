@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "India's first organic state \u2014 the ultimate green recycling frontier!"
   unlockOrder: 36
   difficultyTier: 5
-  costMultiplier: 5
-  incomeMultiplier: 2.5
+  costMultiplier: 8
+  incomeMultiplier: 3.87
   specialtyBonusPercent: 25
   passiveIncomePerSec: 10
   mapPosition: {x: 0.7, y: 0.6}

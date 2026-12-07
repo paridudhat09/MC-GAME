@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Jamshedpur TATA steel & Bokaro heavy industry slag.
   unlockOrder: 20
   difficultyTier: 4
-  costMultiplier: 3.5
-  incomeMultiplier: 2
+  costMultiplier: 4.1
+  incomeMultiplier: 2.28
   specialtyBonusPercent: 18
   passiveIncomePerSec: 5.5
   mapPosition: {x: 0.58, y: 0.48}

@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Traditional zero-waste practices meet modern recycling tech.
   unlockOrder: 32
   difficultyTier: 5
-  costMultiplier: 5
-  incomeMultiplier: 2.5
+  costMultiplier: 6.8
+  incomeMultiplier: 3.39
   specialtyBonusPercent: 23
   passiveIncomePerSec: 8.5
   mapPosition: {x: 0.91, y: 0.59}

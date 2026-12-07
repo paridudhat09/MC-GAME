@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Beach tourism waste & mining reject recycling.
   unlockOrder: 25
   difficultyTier: 4
-  costMultiplier: 3.5
-  incomeMultiplier: 2
+  costMultiplier: 5.1
+  incomeMultiplier: 2.68
   specialtyBonusPercent: 14
   passiveIncomePerSec: 4.5
   mapPosition: {x: 0.22, y: 0.29}

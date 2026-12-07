@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Ancient brick kilns & infrastructure renewal scrap.
   unlockOrder: 13
   difficultyTier: 3
-  costMultiplier: 2.5
-  incomeMultiplier: 1.6
+  costMultiplier: 3
+  incomeMultiplier: 1.83
   specialtyBonusPercent: 12
   passiveIncomePerSec: 2.9
   mapPosition: {x: 0.58, y: 0.57}

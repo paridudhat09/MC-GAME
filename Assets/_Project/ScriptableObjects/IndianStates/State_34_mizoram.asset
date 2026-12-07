@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Aizawl's valley communities pioneer community-led recycling.
   unlockOrder: 34
   difficultyTier: 5
-  costMultiplier: 5
-  incomeMultiplier: 2.5
+  costMultiplier: 7.4
+  incomeMultiplier: 3.63
   specialtyBonusPercent: 22
   passiveIncomePerSec: 8.3
   mapPosition: {x: 0.86, y: 0.44}

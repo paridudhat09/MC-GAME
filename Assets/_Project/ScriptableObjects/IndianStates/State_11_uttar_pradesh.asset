@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "India's most populous state \u2014 massive construction waste stream."
   unlockOrder: 11
   difficultyTier: 3
-  costMultiplier: 2.5
-  incomeMultiplier: 1.6
+  costMultiplier: 2.7
+  incomeMultiplier: 1.71
   specialtyBonusPercent: 14
   passiveIncomePerSec: 3.2
   mapPosition: {x: 0.45, y: 0.63}

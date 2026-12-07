@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Living root bridges inspire zero-waste bio-processing.
   unlockOrder: 30
   difficultyTier: 5
-  costMultiplier: 5
-  incomeMultiplier: 2.5
+  costMultiplier: 6.2
+  incomeMultiplier: 3.15
   specialtyBonusPercent: 22
   passiveIncomePerSec: 8
   mapPosition: {x: 0.76, y: 0.53}

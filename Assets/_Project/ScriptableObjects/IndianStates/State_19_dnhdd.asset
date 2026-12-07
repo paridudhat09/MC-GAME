@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "Small-scale industrial zone \u2014 mixed metal & plastic waste."
   unlockOrder: 19
   difficultyTier: 3
-  costMultiplier: 2.5
-  incomeMultiplier: 1.6
+  costMultiplier: 3.9
+  incomeMultiplier: 2.19
   specialtyBonusPercent: 10
   passiveIncomePerSec: 2.4
   mapPosition: {x: 0.19, y: 0.41}

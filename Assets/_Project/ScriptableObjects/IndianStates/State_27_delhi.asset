@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "National capital \u2014 largest e-waste generation center in India."
   unlockOrder: 27
   difficultyTier: 4
-  costMultiplier: 3.5
-  incomeMultiplier: 2
+  costMultiplier: 5.5
+  incomeMultiplier: 2.84
   specialtyBonusPercent: 20
   passiveIncomePerSec: 6
   mapPosition: {x: 0.36, y: 0.68}

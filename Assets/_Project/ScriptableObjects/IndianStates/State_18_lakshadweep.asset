@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "Coral island chain \u2014 ocean plastic & fishing net recycling."
   unlockOrder: 18
   difficultyTier: 3
-  costMultiplier: 2.5
-  incomeMultiplier: 1.6
+  costMultiplier: 3.75
+  incomeMultiplier: 2.13
   specialtyBonusPercent: 11
   passiveIncomePerSec: 2.5
   mapPosition: {x: 0.19, y: 0.12}

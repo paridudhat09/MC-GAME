@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "Tractor capital \u2014 farm machinery end-of-life recycling."
   unlockOrder: 15
   difficultyTier: 3
-  costMultiplier: 2.5
-  incomeMultiplier: 1.6
+  costMultiplier: 3.3
+  incomeMultiplier: 1.95
   specialtyBonusPercent: 13
   passiveIncomePerSec: 2.7
   mapPosition: {x: 0.25, y: 0.77}

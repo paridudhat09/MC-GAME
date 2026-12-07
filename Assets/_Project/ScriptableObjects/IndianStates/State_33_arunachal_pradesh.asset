@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "Eastern Himalayan frontier \u2014 pristine ecosystems to protect."
   unlockOrder: 33
   difficultyTier: 5
-  costMultiplier: 5
-  incomeMultiplier: 2.5
+  costMultiplier: 7.1
+  incomeMultiplier: 3.51
   specialtyBonusPercent: 24
   passiveIncomePerSec: 9
   mapPosition: {x: 0.87, y: 0.67}

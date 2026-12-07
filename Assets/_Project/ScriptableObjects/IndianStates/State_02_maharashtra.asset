@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "Mumbai docks & Pune auto belt \u2014 India's industrial powerhouse."
   unlockOrder: 2
   difficultyTier: 1
-  costMultiplier: 1
-  incomeMultiplier: 1
+  costMultiplier: 1.25
+  incomeMultiplier: 1.12
   specialtyBonusPercent: 10
   passiveIncomePerSec: 0.6
   mapPosition: {x: 0.26, y: 0.39}

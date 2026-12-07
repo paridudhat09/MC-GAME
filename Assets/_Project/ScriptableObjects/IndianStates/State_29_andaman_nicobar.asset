@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "Remote island chain \u2014 deep-sea plastic & ship wreck salvage."
   unlockOrder: 29
   difficultyTier: 4
-  costMultiplier: 3.5
-  incomeMultiplier: 2
+  costMultiplier: 5.9
+  incomeMultiplier: 3
   specialtyBonusPercent: 15
   passiveIncomePerSec: 4.8
   mapPosition: {x: 0.8, y: 0.17}

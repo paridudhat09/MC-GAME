@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Desert solar farms need end-of-life panel processing.
   unlockOrder: 3
   difficultyTier: 1
-  costMultiplier: 1
-  incomeMultiplier: 1
+  costMultiplier: 1.5
+  incomeMultiplier: 1.22
   specialtyBonusPercent: 12
   passiveIncomePerSec: 0.7
   mapPosition: {x: 0.21, y: 0.61}

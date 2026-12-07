@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Tea estate machinery & oil refinery barrel recycling.
   unlockOrder: 22
   difficultyTier: 4
-  costMultiplier: 3.5
-  incomeMultiplier: 2
+  costMultiplier: 4.5
+  incomeMultiplier: 2.44
   specialtyBonusPercent: 16
   passiveIncomePerSec: 5
   mapPosition: {x: 0.81, y: 0.59}

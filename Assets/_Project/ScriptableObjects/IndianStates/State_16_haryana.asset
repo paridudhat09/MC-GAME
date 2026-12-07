@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Gurgaon-Manesar auto corridor scrap processing.
   unlockOrder: 16
   difficultyTier: 3
-  costMultiplier: 2.5
-  incomeMultiplier: 1.6
+  costMultiplier: 3.45
+  incomeMultiplier: 2.01
   specialtyBonusPercent: 15
   passiveIncomePerSec: 3
   mapPosition: {x: 0.29, y: 0.69}

@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Howrah bridge steel & Kolkata industrial foundry waste.
   unlockOrder: 10
   difficultyTier: 3
-  costMultiplier: 2.5
-  incomeMultiplier: 1.6
+  costMultiplier: 2.55
+  incomeMultiplier: 1.65
   specialtyBonusPercent: 15
   passiveIncomePerSec: 3
   mapPosition: {x: 0.67, y: 0.49}

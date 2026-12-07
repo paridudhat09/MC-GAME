@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: "Handloom & craft waste \u2014 sustainable textile shredding."
   unlockOrder: 31
   difficultyTier: 5
-  costMultiplier: 5
-  incomeMultiplier: 2.5
+  costMultiplier: 6.5
+  incomeMultiplier: 3.27
   specialtyBonusPercent: 22
   passiveIncomePerSec: 8.2
   mapPosition: {x: 0.89, y: 0.52}

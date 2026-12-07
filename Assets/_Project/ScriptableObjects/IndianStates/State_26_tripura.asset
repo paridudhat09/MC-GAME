@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Bamboo craft industry waste & rubber plantation scrap.
   unlockOrder: 26
   difficultyTier: 4
-  costMultiplier: 3.5
-  incomeMultiplier: 2
+  costMultiplier: 5.3
+  incomeMultiplier: 2.76
   specialtyBonusPercent: 15
   passiveIncomePerSec: 4.7
   mapPosition: {x: 0.8, y: 0.47}

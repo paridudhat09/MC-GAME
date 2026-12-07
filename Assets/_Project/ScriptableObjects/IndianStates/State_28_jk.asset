@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Walnut wood craft waste & cold-region industrial scrap.
   unlockOrder: 28
   difficultyTier: 4
-  costMultiplier: 3.5
-  incomeMultiplier: 2
+  costMultiplier: 5.7
+  incomeMultiplier: 2.92
   specialtyBonusPercent: 16
   passiveIncomePerSec: 5
   mapPosition: {x: 0.24, y: 0.87}

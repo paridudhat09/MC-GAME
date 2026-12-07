@@ -18,8 +18,8 @@ MonoBehaviour:
   specialtyDescription: Steel & aluminium smelter slag from Rourkela & Angul.
   unlockOrder: 14
   difficultyTier: 3
-  costMultiplier: 2.5
-  incomeMultiplier: 1.6
+  costMultiplier: 3.15
+  incomeMultiplier: 1.89
   specialtyBonusPercent: 14
   passiveIncomePerSec: 3.1
   mapPosition: {x: 0.56, y: 0.39}
