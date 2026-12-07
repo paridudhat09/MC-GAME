@@ -106,6 +106,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
         public void ShowIndiaMapTab()
         {
             _showingDistricts = false;
+            if (_indiaMapPanel != null && _indiaMapPanel.DetailPopup != null)
+                _indiaMapPanel.DetailPopup.Hide();
             ApplySubTabVisuals();
             RefreshAll();
         }
@@ -114,6 +116,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
         public void ShowDistrictsTab()
         {
             _showingDistricts = true;
+            if (_indiaMapPanel != null && _indiaMapPanel.DetailPopup != null)
+                _indiaMapPanel.DetailPopup.Hide();
             ApplySubTabVisuals();
             RefreshAll();
         }
@@ -126,6 +130,9 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
             var districts = eco.GetCityDistricts();
             double cityBonusPct = (eco.GetCityIncomeMultiplier() - 1.0) * 100.0;
+
+            if (_indiaMapPanel != null)
+                _indiaMapPanel.RefreshAll();
 
             if (_summaryText != null && _showingDistricts)
             {
@@ -151,9 +158,6 @@ namespace ScrapRecyclingFactoryTycoon.UI
                     _cards[i].gameObject.SetActive(false);
                 }
             }
-
-            if (_indiaMapPanel != null)
-                _indiaMapPanel.RefreshAll();
         }
 
         private void ApplySubTabVisuals()

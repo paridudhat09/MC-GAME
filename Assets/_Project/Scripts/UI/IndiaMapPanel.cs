@@ -61,6 +61,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private UnityEngine.UI.Image[] _trophySlotBgs;
         [SerializeField] private TMP_Text[] _trophySlotLabels;
         [SerializeField] private UnityEngine.UI.Button _finaleButton;
+        [SerializeField] private GameObject _finaleLockedBadge;
 
         private const float MinZoom = 1.0f;
         private const float MaxZoom = 3.0f;
@@ -251,13 +252,19 @@ namespace ScrapRecyclingFactoryTycoon.UI
                 _trophySummaryText.text = prefix + milestone;
             }
 
+            bool allGreen = spm != null && spm.IsAllIndiaGreen();
             if (_finaleButton != null)
-                _finaleButton.gameObject.SetActive(spm != null && spm.IsAllIndiaGreen());
+                _finaleButton.gameObject.SetActive(allGreen);
+            if (_finaleLockedBadge != null)
+                _finaleLockedBadge.SetActive(!allGreen);
         }
 
         /// <summary>Switches between interactive India Map mode and scrollable 36-State List mode.</summary>
         public void SetViewMode(bool listView)
         {
+            if (_isListView != listView && _detailPopup != null)
+                _detailPopup.Hide();
+
             _isListView = listView;
             if (_mapViewRoot != null) _mapViewRoot.SetActive(!listView);
             if (_listViewRoot != null) _listViewRoot.SetActive(listView);

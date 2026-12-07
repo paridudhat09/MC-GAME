@@ -103,6 +103,16 @@ namespace ScrapRecyclingFactoryTycoon.UI
                 _buySurgeButton.interactable = canSurge;
             if (_buySurgeLabel != null)
                 _buySurgeLabel.text = d.starterBuildStep >= 1 ? $"DROP +8\n${SurgeCoinCost:F0}" : "LOCKED";
+
+            if (_statusBannerText != null)
+            {
+                if (autoDone)
+                    _statusBannerText.text = "Factory Automated! Use 2x Turbo + Express Drop for mega Coins!";
+                else if (stepReady)
+                    _statusBannerText.text = "Buy Collector Bot above to automate your factory!";
+                else
+                    _statusBannerText.text = "Build Conveyor & Sorter on your yard first!";
+            }
         }
 
         private void OnBuyAutoBot()

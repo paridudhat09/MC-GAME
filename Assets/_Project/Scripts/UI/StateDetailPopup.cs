@@ -90,8 +90,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_statsText != null)
             {
                 _statsText.text =
-                    $"COST: <color=#FFD166>x{state.costMultiplier:0.0}</color>   •   " +
-                    $"INCOME: <color=#4ADE80>x{state.incomeMultiplier:0.0}</color>\n" +
+                    $"COST: <color=#FFD166>x{state.costMultiplier:0.00}</color>   •   " +
+                    $"INCOME: <color=#4ADE80>x{state.incomeMultiplier:0.00}</color>\n" +
                     $"SPECIALTY: <color=#7DD3FC>+{state.specialtyBonusPercent:F0}%</color>   •   " +
                     $"PASSIVE: <color=#4ADE80>+{IndiaMapBuilder.FormatSmallCurrency(state.passiveIncomePerSec)}</color>";
             }
@@ -134,6 +134,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
                 else _primaryActionLabel.text = $"LOCKED (#{Mathf.Max(1, state.unlockOrder - 1)} FIRST)";
             }
 
+            transform.SetAsLastSibling();
             Show();
         }
 

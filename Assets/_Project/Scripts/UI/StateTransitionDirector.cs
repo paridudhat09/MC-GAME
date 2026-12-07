@@ -264,7 +264,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_rewardsBodyText != null)
             {
                 _rewardsBodyText.text =
-                    $"COST: x{toState.costMultiplier:0.0}  •  INCOME: x{toState.incomeMultiplier:0.0}\n" +
+                    $"COST: x{toState.costMultiplier:0.00}  •  INCOME: x{toState.incomeMultiplier:0.00}\n" +
                     $"SPECIALTY BONUS: +{toState.specialtyBonusPercent:F0}% EXPORT & ORDERS";
             }
 

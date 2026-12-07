@@ -43,6 +43,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
             EventBus.OnCoinsChanged += OnCoinsChanged;
             EventBus.OnWorkerUpgraded += OnWorkerUpgraded;
             EventBus.OnStageUnlocked += OnStageUnlocked;
+            EventBus.OnStateChanged += OnStateChanged;
+            EventBus.OnNewGamePlusStarted += OnNgChanged;
             FactoryStarterController.OnStarterProgressionChanged += RefreshAllCards;
         }
 
@@ -51,6 +53,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
             EventBus.OnCoinsChanged -= OnCoinsChanged;
             EventBus.OnWorkerUpgraded -= OnWorkerUpgraded;
             EventBus.OnStageUnlocked -= OnStageUnlocked;
+            EventBus.OnStateChanged -= OnStateChanged;
+            EventBus.OnNewGamePlusStarted -= OnNgChanged;
             FactoryStarterController.OnStarterProgressionChanged -= RefreshAllCards;
         }
 
@@ -131,5 +135,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         private void OnCoinsChanged(double _, double __) { if (IsVisible) RefreshAllCards(); }
         private void OnWorkerUpgraded(string _, int __) { if (IsVisible) RefreshAllCards(); }
         private void OnStageUnlocked(int _) { if (IsVisible) RefreshAllCards(); }
+        private void OnStateChanged(string _) { if (IsVisible) RefreshAllCards(); }
+        private void OnNgChanged(int _) { if (IsVisible) RefreshAllCards(); }
     }
 }

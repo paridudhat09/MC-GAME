@@ -100,7 +100,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_boostComparisonText != null)
             {
                 _boostComparisonText.text =
-                    $"PERMANENT INCOME BOOST\n<color=#4ADE80>+{currentBoostPct}%  →  +{nextBoostPct}%  (+{previewGp * perPointPct}%)</color>";
+                    $"PERMANENT INCOME BOOST\n<color=#4ADE80>+{currentBoostPct}%  ->  +{nextBoostPct}%  (+{previewGp * perPointPct}%)</color>";
             }
 
             if (_requirementText != null)
