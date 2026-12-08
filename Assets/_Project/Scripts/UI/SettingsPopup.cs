@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using ScrapRecyclingFactoryTycoon.Core;
 
@@ -35,10 +36,18 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private UnityEngine.UI.Button _cloudSaveBtn;
         [SerializeField] private TMP_Text _cloudStatusText;
         [SerializeField] private UnityEngine.UI.Button _restoreBtn;
+        [SerializeField] private UnityEngine.UI.Button _developerBtn;
+        [SerializeField] private UnityEngine.UI.Button _mainMenuBtn;
         [SerializeField] private UnityEngine.UI.Button _privacyBtn;
         [SerializeField] private UnityEngine.UI.Button _termsBtn;
         [SerializeField] private UnityEngine.UI.Button _closeBtn;
         [SerializeField] private TMP_Text _versionLabel;
+
+        [Header("Sub-Overlays (How To Play & Developer)")]
+        [SerializeField] private GameObject _howToPlayOverlay;
+        [SerializeField] private UnityEngine.UI.Button _howToPlayCloseBtn;
+        [SerializeField] private GameObject _developerOverlay;
+        [SerializeField] private UnityEngine.UI.Button _developerCloseBtn;
 
         [SerializeField] private string _privacyUrl = "https://scraptycoonstudio.example.com/privacy";
         [SerializeField] private string _termsUrl = "https://scraptycoonstudio.example.com/terms";
@@ -61,7 +70,11 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_notificationsBtn != null) _notificationsBtn.onClick.AddListener(ToggleNotifications);
 
             if (_cloudSaveBtn != null) _cloudSaveBtn.onClick.AddListener(TriggerCloudSync);
-            if (_restoreBtn != null) _restoreBtn.onClick.AddListener(TriggerRestorePurchases);
+            if (_restoreBtn != null) _restoreBtn.onClick.AddListener(OpenHowToPlay);
+            if (_developerBtn != null) _developerBtn.onClick.AddListener(OpenDeveloperInfo);
+            if (_mainMenuBtn != null) _mainMenuBtn.onClick.AddListener(ReturnToMainMenu);
+            if (_howToPlayCloseBtn != null) _howToPlayCloseBtn.onClick.AddListener(CloseSubOverlays);
+            if (_developerCloseBtn != null) _developerCloseBtn.onClick.AddListener(CloseSubOverlays);
             if (_privacyBtn != null) _privacyBtn.onClick.AddListener(() => OpenUrl(_privacyUrl));
             if (_termsBtn != null) _termsBtn.onClick.AddListener(() => OpenUrl(_termsUrl));
             if (_closeBtn != null) _closeBtn.onClick.AddListener(() => UIManager.Instance?.PopPopup());
@@ -69,7 +82,24 @@ namespace ScrapRecyclingFactoryTycoon.UI
 
         protected override void OnShown()
         {
+            CloseSubOverlays();
             RefreshUI();
+        }
+
+        protected override void OnHidden()
+        {
+            CloseSubOverlays();
+        }
+
+        public override bool OnBackPressed()
+        {
+            if ((_howToPlayOverlay != null && _howToPlayOverlay.activeSelf) ||
+                (_developerOverlay != null && _developerOverlay.activeSelf))
+            {
+                CloseSubOverlays();
+                return true;
+            }
+            return base.OnBackPressed();
         }
 
         /// <summary>
@@ -93,6 +123,11 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_fpsLabel != null) _fpsLabel.text = $"FPS LIMIT: {(s.targetFps == 30 ? 30 : 60)}";
             if (_notificationsLabel != null) _notificationsLabel.text = s.notificationsEnabled ? "ALERTS: ON" : "ALERTS: OFF";
             if (_versionLabel != null) _versionLabel.text = $"v{Application.version}";
+            if (_mainMenuBtn != null)
+            {
+                bool inMainMenu = SceneManager.GetActiveScene().name == "MainMenu";
+                _mainMenuBtn.gameObject.SetActive(!inMainMenu);
+            }
         }
 
         private void OnMusicVolumeChanged(float value)
@@ -178,10 +213,54 @@ namespace ScrapRecyclingFactoryTycoon.UI
             }
         }
 
-        private void TriggerRestorePurchases()
+        public void OpenHowToPlay()
         {
-            if (_cloudStatusText != null)
+            CloseSubOverlays();
+            if (_howToPlayOverlay != null)
+            {
+                _howToPlayOverlay.SetActive(true);
+                _howToPlayOverlay.transform.SetAsLastSibling();
+            }
+            else if (_cloudStatusText != null)
+            {
                 _cloudStatusText.text = "Guide: Tap Truck & Bots -> Machines process -> Export Crate pays Coins!";
+            }
+        }
+
+        public void OpenDeveloperInfo()
+        {
+            CloseSubOverlays();
+            if (_developerOverlay != null)
+            {
+                _developerOverlay.SetActive(true);
+                _developerOverlay.transform.SetAsLastSibling();
+            }
+            else if (_cloudStatusText != null)
+            {
+                _cloudStatusText.text = "Developer: ScrapTycoonStudio (Unity 6 LTS)";
+            }
+        }
+
+        public void CloseSubOverlays()
+        {
+            if (_howToPlayOverlay != null) _howToPlayOverlay.SetActive(false);
+            if (_developerOverlay != null) _developerOverlay.SetActive(false);
+        }
+
+        public void ReturnToMainMenu()
+        {
+            CloseSubOverlays();
+            GameManager.Instance?.SaveNow();
+            Time.timeScale = 1f;
+            if (UIManager.Instance != null && UIManager.Instance.PopupCount > 0)
+                UIManager.Instance.CloseAllPopups();
+            else
+                Hide();
+
+            if (SceneFader.Instance != null)
+                SceneFader.Instance.TransitionToScene("MainMenu", 0.30f);
+            else
+                SceneManager.LoadScene("MainMenu");
         }
 
         private void OpenUrl(string url)
