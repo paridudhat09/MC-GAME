@@ -46,6 +46,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [Header("Sub-Overlays (How To Play & Developer)")]
         [SerializeField] private GameObject _howToPlayOverlay;
         [SerializeField] private UnityEngine.UI.Button _howToPlayCloseBtn;
+        [SerializeField] private UnityEngine.UI.Button _howToPlayTourBtn;
         [SerializeField] private GameObject _developerOverlay;
         [SerializeField] private UnityEngine.UI.Button _developerCloseBtn;
 
@@ -74,6 +75,7 @@ namespace ScrapRecyclingFactoryTycoon.UI
             if (_developerBtn != null) _developerBtn.onClick.AddListener(OpenDeveloperInfo);
             if (_mainMenuBtn != null) _mainMenuBtn.onClick.AddListener(ReturnToMainMenu);
             if (_howToPlayCloseBtn != null) _howToPlayCloseBtn.onClick.AddListener(CloseSubOverlays);
+            if (_howToPlayTourBtn != null) _howToPlayTourBtn.onClick.AddListener(StartInteractiveGuide);
             if (_developerCloseBtn != null) _developerCloseBtn.onClick.AddListener(CloseSubOverlays);
             if (_privacyBtn != null) _privacyBtn.onClick.AddListener(() => OpenUrl(_privacyUrl));
             if (_termsBtn != null) _termsBtn.onClick.AddListener(() => OpenUrl(_termsUrl));
@@ -245,6 +247,28 @@ namespace ScrapRecyclingFactoryTycoon.UI
         {
             if (_howToPlayOverlay != null) _howToPlayOverlay.SetActive(false);
             if (_developerOverlay != null) _developerOverlay.SetActive(false);
+        }
+
+        public void StartInteractiveGuide()
+        {
+            CloseSubOverlays();
+            if (UIManager.Instance != null && UIManager.Instance.PopupCount > 0)
+                UIManager.Instance.CloseAllPopups();
+            else
+                Hide();
+
+            var coach = Object.FindAnyObjectByType<TutorialCoachController>(FindObjectsInactive.Include);
+            if (coach != null)
+            {
+                coach.StartInteractiveTour();
+                return;
+            }
+
+            TutorialCoachController.RequestTourOnSceneLoad = true;
+            if (SceneFader.Instance != null)
+                SceneFader.Instance.TransitionToScene("Game", 0.30f);
+            else
+                SceneManager.LoadScene("Game");
         }
 
         public void ReturnToMainMenu()

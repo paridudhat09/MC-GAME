@@ -40,6 +40,9 @@ namespace ScrapRecyclingFactoryTycoon.UI
         private const int TurboGemCost = 3;
         private const double SurgeCoinCost = 40.0;
 
+        public RectTransform BuyAutoBotButtonRect => _buyAutoBotButton != null ? _buyAutoBotButton.GetComponent<RectTransform>() : null;
+        public RectTransform CloseButtonRect => _closeButton != null ? _closeButton.GetComponent<RectTransform>() : null;
+
         protected override void Awake()
         {
             base.Awake();

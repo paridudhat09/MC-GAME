@@ -43,6 +43,8 @@ namespace ScrapRecyclingFactoryTycoon.Factory
         public float CollectCooldownRemaining => _collectCooldownRemaining;
         public bool IsCollectReady => _collectCooldownRemaining <= 0.01f;
 
+        public static event System.Action OnManualScrapTriggered;
+
         private void Awake()
         {
             if (_worldCamera == null) _worldCamera = Camera.main;
@@ -110,6 +112,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlayCue("collect");
+            OnManualScrapTriggered?.Invoke();
         }
 
         private void AnimateTruck(float dt)
@@ -239,6 +242,7 @@ namespace ScrapRecyclingFactoryTycoon.Factory
                 _floatingSpawner.SpawnText(txtPos + Vector3.up * 1.75f, $"+{spawned} SCRAP!", new Color(0.14f, 0.84f, 1f, 1f));
             }
             if (AudioManager.Instance != null) AudioManager.Instance.PlayClick();
+            OnManualScrapTriggered?.Invoke();
         }
 
         private float GetEffectiveCooldown(float baseCd, float minCd)
