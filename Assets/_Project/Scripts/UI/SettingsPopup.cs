@@ -50,8 +50,8 @@ namespace ScrapRecyclingFactoryTycoon.UI
         [SerializeField] private GameObject _developerOverlay;
         [SerializeField] private UnityEngine.UI.Button _developerCloseBtn;
 
-        [SerializeField] private string _privacyUrl = "https://scraptycoonstudio.example.com/privacy";
-        [SerializeField] private string _termsUrl = "https://scraptycoonstudio.example.com/terms";
+        [SerializeField] private string _privacyUrl = "https://docs.google.com/document/d/1IYYbt4n2Xg1VN_yli_MUY_VrlpPH7Qzqsz7wo040Jns/edit?usp=sharing";
+        [SerializeField] private string _termsUrl = "https://docs.google.com/document/d/1bteVHe3ejpTtKnA-sN7rn8sLnGur5Msw_ZTshmbN7SA/edit?usp=sharing";
 
         private static readonly string[] QualityNames = { "LOW", "MED", "HIGH" };
 
