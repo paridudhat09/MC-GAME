@@ -35,3 +35,7 @@
 .DS_Store
 Thumbs.db
 /AgentScripts/
+# Unity 6 Android NDK / IL2CPP backup & documentation decks
+/.utmp/
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
+*.pptx
